@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   FileText,
   MessagesSquare,
+  History,
   Briefcase,
   BookOpenCheck,
   Sparkles,
@@ -27,7 +28,8 @@ export const navGroups = [
   {
     label: 'Practice',
     items: [
-      { to: '/interview', label: 'Interview AI', icon: MessagesSquare, keywords: 'mock interview hr coding technical' },
+      { to: '/interview', end: true, label: 'Interview AI', icon: MessagesSquare, keywords: 'mock interview hr coding technical' },
+      { to: '/interview/history', label: 'Interview History', icon: History, keywords: 'past mock sessions feedback scores' },
       { to: '/prep', label: 'Preparation Hub', icon: BookOpenCheck, keywords: 'questions roadmap sheet' },
       { to: '/coach', label: 'Confidence Coach', icon: Sparkles, keywords: 'videos body language communication' },
     ],
