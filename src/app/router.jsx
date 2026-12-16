@@ -10,6 +10,7 @@ const Signup = lazy(() => import('@/pages/auth/SignupPage'));
 const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
 const Onboarding = lazy(() => import('@/pages/OnboardingPage'));
 const Dashboard = lazy(() => import('@/pages/DashboardPage'));
+const ResumeStudio = lazy(() => import('@/pages/ResumeStudioPage'));
 const NotFound = lazy(() => import('@/pages/NotFoundPage'));
 
 const s = (el) => <Suspense fallback={<RouteFallback />}>{el}</Suspense>;
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/app', element: <Navigate to="/dashboard" replace /> },
           { path: '/dashboard', element: s(<Dashboard />) },
+          { path: '/resume', element: s(<ResumeStudio />) },
           { path: '*', element: s(<NotFound inApp />) },
         ],
       },

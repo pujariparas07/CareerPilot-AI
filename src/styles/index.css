@@ -179,3 +179,24 @@
 .recharts-cartesian-grid line { stroke: var(--line); }
 .recharts-text { fill: var(--fg-subtle); font-size: 12px; }
 .recharts-tooltip-cursor { fill: var(--surface-2); }
+
+/* Print / Save as PDF: render only the clean A4 resume portal */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm 12mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #root {
+    display: none !important;
+  }
+  .resume-print-portal {
+    display: block !important;
+  }
+}
