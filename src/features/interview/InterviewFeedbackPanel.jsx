@@ -1,13 +1,22 @@
 import { useState } from 'react';
-import { Check, CheckCircle2, CircleAlert, Copy, Lightbulb, Sparkles } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Check,
+  CheckCircle2,
+  CircleAlert,
+  Copy,
+  Lightbulb,
+  Sparkles,
+  Wrench,
+} from 'lucide-react';
 import { AiTag, Badge, Button, Card, CardBody, CardHeader, Progress, useToast } from '@/components/ui';
 import { ScoreRing } from '@/components/charts';
-import { cn, scoreLabel, scoreTone } from '@/lib/utils';
+import { scoreLabel, scoreTone } from '@/lib/utils';
 
 const METRICS = [
-  { key: 'accuracy', label: 'Accuracy', hint: 'Technical & conceptual precision' },
+  { key: 'accuracy', label: 'Accuracy', hint: 'Factual precision & concept coverage' },
+  { key: 'technicalKnowledge', label: 'Technical Knowledge', hint: 'Depth, internals & trade-offs' },
   { key: 'communication', label: 'Communication', hint: 'Structure, clarity & examples' },
-  { key: 'confidence', label: 'Confidence', hint: 'Decisive & direct delivery' },
 ];
 
 export function InterviewFeedbackPanel({ evaluation, userAnswer, compact = false }) {
@@ -16,11 +25,18 @@ export function InterviewFeedbackPanel({ evaluation, userAnswer, compact = false
 
   if (!evaluation) return null;
 
+  const suggestions =
+    Array.isArray(evaluation.suggestions) && evaluation.suggestions.length > 0
+      ? evaluation.suggestions
+      : evaluation.weaknesses?.length
+        ? evaluation.weaknesses
+        : ['Review the ideal sample answer below and practice tightening your explanation.'];
+
   const handleCopySample = async () => {
     try {
       await navigator.clipboard.writeText(evaluation.improvedSampleAnswer || '');
       setCopied(true);
-      toast({ type: 'success', title: 'Sample answer copied' });
+      toast({ type: 'success', title: 'Ideal sample answer copied' });
       setTimeout(() => setCopied(false), 1800);
     } catch {
       toast({ type: 'info', title: 'Copy unavailable', description: 'Select and copy the sample text directly.' });
@@ -32,8 +48,8 @@ export function InterviewFeedbackPanel({ evaluation, userAnswer, compact = false
       {/* Score Overview + 3 Dimensions */}
       <Card>
         <CardHeader
-          title="AI Answer Feedback"
-          description="Evaluated on technical accuracy, communication clarity, and confidence"
+          title="AI Answer Evaluation"
+          description="Scored across accuracy, technical knowledge, and communication clarity"
           icon={Sparkles}
           action={<AiTag>Coach Rubric</AiTag>}
         />
@@ -51,10 +67,13 @@ export function InterviewFeedbackPanel({ evaluation, userAnswer, compact = false
 
             <div className="grid flex-1 gap-3 sm:grid-cols-3">
               {METRICS.map((m) => {
-                const val = evaluation[m.key] ?? 0;
+                const val =
+                  m.key === 'technicalKnowledge'
+                    ? (evaluation.technicalKnowledge ?? evaluation.confidence ?? 0)
+                    : (evaluation[m.key] ?? 0);
                 return (
                   <div key={m.key} className="rounded-xl border border-line bg-surface p-3">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-medium text-muted">{m.label}</span>
                       <span className="font-display text-sm font-semibold tabular-nums text-fg">{val}%</span>
                     </div>
@@ -103,7 +122,7 @@ export function InterviewFeedbackPanel({ evaluation, userAnswer, compact = false
             <div className="rounded-xl border border-line bg-warning-soft/35 p-4">
               <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-warning">
                 <CircleAlert size={14} />
-                Areas to improve
+                Weaknesses
               </div>
               <ul className="space-y-2 text-[13px] leading-relaxed text-fg">
                 {evaluation.weaknesses?.map((item, idx) => (
@@ -115,14 +134,30 @@ export function InterviewFeedbackPanel({ evaluation, userAnswer, compact = false
               </ul>
             </div>
           </div>
+
+          {/* Suggestions for Improvement */}
+          <div className="rounded-xl border border-line bg-info-soft/30 p-4">
+            <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-info">
+              <Wrench size={14} />
+              Suggestions for improvement
+            </div>
+            <ul className="space-y-2 text-[13px] leading-relaxed text-fg">
+              {suggestions.map((item, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <ArrowUpRight size={14} className="mt-0.5 shrink-0 text-info" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </CardBody>
       </Card>
 
-      {/* Improved Sample Answer */}
+      {/* Ideal Sample Answer */}
       <Card>
         <CardHeader
-          title="Improved sample answer"
-          description="Model response demonstrating structure, depth, and crisp phrasing"
+          title="Ideal sample answer"
+          description="High-scoring reference response demonstrating precision, depth, and crisp delivery"
           icon={Lightbulb}
           action={
             <Button size="xs" variant="secondary" icon={copied ? Check : Copy} onClick={handleCopySample}>

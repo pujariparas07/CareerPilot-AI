@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Clock,
   Flag,
   HelpCircle,
   Lightbulb,
+  Pause,
+  Play,
   RotateCcw,
   Send,
   Sparkles,
@@ -30,8 +33,10 @@ const DIFF_TONE = {
 export function InterviewSession({ config, questions, onComplete, onAbort }) {
   const toast = useToast();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [highestVisited, setHighestVisited] = useState(0);
   const [draftAnswer, setDraftAnswer] = useState('');
   const [showHint, setShowHint] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [results, setResults] = useState(() =>
     questions.map((q) => ({
       questionId: q.id,
@@ -46,20 +51,34 @@ export function InterviewSession({ config, questions, onComplete, onAbort }) {
     })),
   );
   const [totalSeconds, setTotalSeconds] = useState(0);
-  const questionStartRef = useRef(0);
+  const [questionSeconds, setQuestionSeconds] = useState(0);
   const feedbackRef = useRef(null);
 
   useEffect(() => {
-    const id = setInterval(() => setTotalSeconds((s) => s + 1), 1000);
+    if (paused) return undefined;
+    const id = setInterval(() => {
+      setTotalSeconds((s) => s + 1);
+      setQuestionSeconds((q) => q + 1);
+    }, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [paused]);
 
   const currentQuestion = questions[currentIndex];
   const currentResult = results[currentIndex];
   const isLast = currentIndex === questions.length - 1;
   const hasSubmitted = Boolean(currentResult?.evaluation);
   const wordCount = draftAnswer.trim() ? draftAnswer.trim().split(/\s+/).length : 0;
-  const progressPct = ((currentIndex + (hasSubmitted ? 1 : 0)) / questions.length) * 100;
+  const answeredCount = results.filter((r) => Boolean(r.evaluation)).length;
+  const progressPct = (Math.max(answeredCount, currentIndex + (hasSubmitted ? 1 : 0)) / questions.length) * 100;
+
+  const jumpToQuestion = (targetIdx) => {
+    if (targetIdx < 0 || targetIdx >= questions.length || targetIdx === currentIndex) return;
+    setCurrentIndex(targetIdx);
+    setDraftAnswer(results[targetIdx]?.userAnswer || '');
+    setQuestionSeconds(results[targetIdx]?.timeSpentSeconds || 0);
+    setShowHint(false);
+    setHighestVisited((prev) => Math.max(prev, targetIdx));
+  };
 
   const handleSubmitAnswer = () => {
     if (!draftAnswer.trim()) {
@@ -72,7 +91,7 @@ export function InterviewSession({ config, questions, onComplete, onAbort }) {
     }
 
     const evaluation = evaluateInterviewAnswer(currentQuestion, draftAnswer);
-    const spent = Math.max(5, totalSeconds - questionStartRef.current);
+    const spent = Math.max(5, questionSeconds);
 
     setResults((prev) =>
       prev.map((item, idx) =>
@@ -91,7 +110,7 @@ export function InterviewSession({ config, questions, onComplete, onAbort }) {
     toast({
       type: 'success',
       title: `Answer evaluated (${evaluation.overall}/100)`,
-      description: 'Review your accuracy, communication, and confidence feedback below.',
+      description: 'Review your accuracy, technical knowledge, and communication feedback below.',
     });
 
     setTimeout(() => {
@@ -103,7 +122,7 @@ export function InterviewSession({ config, questions, onComplete, onAbort }) {
     let nextResults = results;
 
     if (!hasSubmitted) {
-      const spent = Math.max(2, totalSeconds - questionStartRef.current);
+      const spent = Math.max(2, questionSeconds);
       nextResults = results.map((item, idx) =>
         idx === currentIndex
           ? {
@@ -125,9 +144,10 @@ export function InterviewSession({ config, questions, onComplete, onAbort }) {
 
     const nextIdx = currentIndex + 1;
     setCurrentIndex(nextIdx);
+    setHighestVisited((prev) => Math.max(prev, nextIdx));
     setDraftAnswer(nextResults[nextIdx]?.userAnswer || '');
+    setQuestionSeconds(nextResults[nextIdx]?.timeSpentSeconds || 0);
     setShowHint(false);
-    questionStartRef.current = totalSeconds;
   };
 
   const handleInsertStructure = () => {
@@ -168,18 +188,72 @@ export function InterviewSession({ config, questions, onComplete, onAbort }) {
               </Badge>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface-2 px-2.5 py-1 font-mono text-xs font-medium tabular-nums text-fg">
-                <Clock size={13} className="text-brand" />
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-medium tabular-nums',
+                  paused ? 'border-warning/40 bg-warning-soft/40 text-warning' : 'border-line bg-surface-2 text-fg',
+                )}
+                title="Total interview elapsed time"
+              >
+                <Clock size={13} className={paused ? 'text-warning' : 'text-brand'} />
                 {formatClock(totalSeconds)}
               </span>
+              <span className="hidden rounded-lg border border-line bg-surface-2/50 px-2 py-1 font-mono text-[11px] tabular-nums text-muted sm:inline-flex">
+                Q{currentIndex + 1}: {formatClock(questionSeconds)}
+              </span>
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={paused ? Play : Pause}
+                onClick={() => setPaused((p) => !p)}
+                aria-label={paused ? 'Resume timer' : 'Pause timer'}
+              >
+                {paused ? 'Resume' : 'Pause'}
+              </Button>
               <Button variant="ghost" size="xs" icon={Flag} onClick={handleFinishEarly}>
-                {results.some((r) => r.evaluation) ? 'Finish early' : 'Exit'}
+                {answeredAnyOrVisited(results) ? 'Finish early' : 'Exit'}
               </Button>
             </div>
           </div>
 
           <Progress value={progressPct} tone="brand" size="sm" />
+
+          {/* Stepper Pills */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1.5" role="navigation" aria-label="Question progress">
+              {results.map((r, idx) => {
+                const isCurrent = idx === currentIndex;
+                const isAnswered = Boolean(r.evaluation);
+                const isSkipped = r.skipped && !r.evaluation;
+                const canJump = idx <= highestVisited || isAnswered || isSkipped;
+                return (
+                  <button
+                    key={r.questionId}
+                    type="button"
+                    disabled={!canJump}
+                    onClick={() => jumpToQuestion(idx)}
+                    className={cn(
+                      'inline-flex h-7 min-w-8 items-center justify-center gap-1 rounded-md border px-2 text-xs font-medium tabular-nums transition-all',
+                      isCurrent
+                        ? 'border-brand bg-brand text-white shadow-[var(--shadow-xs)]'
+                        : isAnswered
+                          ? 'border-success/30 bg-success-soft/60 text-success hover:brightness-95'
+                          : isSkipped
+                            ? 'border-line bg-surface-2 text-muted hover:text-fg'
+                            : 'border-line bg-surface text-subtle opacity-60',
+                    )}
+                  >
+                    <span>Q{idx + 1}</span>
+                    {isAnswered && !isCurrent && <CheckCircle2 size={11} />}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="text-xs text-muted tabular-nums">
+              {answeredCount}/{questions.length} evaluated
+            </span>
+          </div>
         </CardBody>
       </Card>
 
@@ -251,6 +325,16 @@ export function InterviewSession({ config, questions, onComplete, onAbort }) {
 
             <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2">
+                {currentIndex > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={ArrowLeft}
+                    onClick={() => jumpToQuestion(currentIndex - 1)}
+                  >
+                    Previous
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -295,4 +379,8 @@ export function InterviewSession({ config, questions, onComplete, onAbort }) {
       )}
     </div>
   );
+}
+
+function answeredAnyOrVisited(results) {
+  return results.some((r) => Boolean(r.evaluation));
 }

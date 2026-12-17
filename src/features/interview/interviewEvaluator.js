@@ -31,11 +31,32 @@ const STRUCTURE_CUES = [
   'crucially',
 ];
 
+const DEPTH_CUES = [
+  'complexity',
+  'memory',
+  'latency',
+  'throughput',
+  'scalab',
+  'trade-off',
+  'tradeoff',
+  'edge case',
+  'under the hood',
+  'invariant',
+  'concurrency',
+  'atomic',
+  'bottleneck',
+  'architecture',
+  'benchmark',
+  'ownership',
+  'postmortem',
+  'metrics',
+];
+
 const clamp = (n, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(n)));
 
 /**
  * Deterministically evaluate a candidate's mock interview answer against the question rubric.
- * Returns { overall, accuracy, communication, confidence, matchedConcepts, missingConcepts, strengths, weaknesses, improvedSampleAnswer }.
+ * Returns { overall, accuracy, technicalKnowledge, communication, matchedConcepts, missingConcepts, strengths, weaknesses, suggestions, improvedSampleAnswer }.
  */
 export function evaluateInterviewAnswer(question, rawAnswer) {
   const answer = (rawAnswer || '').trim();
@@ -51,6 +72,7 @@ export function evaluateInterviewAnswer(question, rawAnswer) {
   const keywordRatio = expected.length ? matchedConcepts.length / expected.length : 0.5;
 
   const structureHits = STRUCTURE_CUES.filter((cue) => lower.includes(cue)).length;
+  const depthHits = DEPTH_CUES.filter((cue) => lower.includes(cue)).length;
   const hedgingHits = HEDGING_PHRASES.filter((phrase) => lower.includes(phrase)).length;
   const hasMetricsOrComplexity = /(\d+%|\d+\s?(ms|s|x|k|mb|gb)|o\([^)]+\))/i.test(answer);
   const hasExample = /(for example|for instance|in my|during|e\.g\.|such as)/i.test(answer);
@@ -59,99 +81,145 @@ export function evaluateInterviewAnswer(question, rawAnswer) {
   if (wordCount < 8) {
     return {
       overall: 24,
-      accuracy: 20,
+      accuracy: 22,
+      technicalKnowledge: 20,
       communication: 28,
-      confidence: 24,
       matchedConcepts,
       missingConcepts,
-      strengths: ['You attempted the prompt quickly—use the sample answer below as a blueprint to expand your response.'],
+      strengths: ['Attempted the prompt directly without leaving it blank.'],
       weaknesses: [
-        'Response is too brief to demonstrate technical depth or clear reasoning (aim for 50–140 words).',
+        'Response is too brief to demonstrate conceptual depth or reasoning.',
         question?.keyPoints?.[0]
-          ? `Address the core concept: ${question.keyPoints[0]}`
-          : 'Include concrete definitions, trade-offs, and an example.',
+          ? `Missed core point: ${question.keyPoints[0]}`
+          : 'Missing core definitions, trade-offs, and a supporting example.',
+      ],
+      suggestions: [
+        'Aim for 55–140 words covering the core mechanism, why it matters, and one concrete example.',
+        missingConcepts.length
+          ? `Incorporate key terms such as: ${missingConcepts.slice(0, 4).join(', ')}.`
+          : 'Use the Ideal Sample Answer below as a structural blueprint and rewrite in your own words.',
       ],
       improvedSampleAnswer: question?.sampleAnswer || '',
     };
   }
 
-  // 1. Accuracy (concept coverage + depth + technical precision)
-  const lengthDepthBonus = wordCount >= 75 ? 16 : wordCount >= 40 ? 11 : 5;
+  // 1. Accuracy (factual precision & alignment with expected concepts)
+  const lengthDepthBonus = wordCount >= 75 ? 14 : wordCount >= 40 ? 10 : 5;
   const precisionBonus = hasMetricsOrComplexity ? 8 : 0;
-  const accuracy = clamp(32 + keywordRatio * 46 + lengthDepthBonus + precisionBonus - hedgingHits * 4, 28, 97);
+  const accuracy = clamp(34 + keywordRatio * 46 + lengthDepthBonus + precisionBonus - hedgingHits * 4, 28, 97);
 
-  // 2. Communication (clarity, multi-sentence structure, transitions, examples)
+  // 2. Technical Knowledge (conceptual depth, internals, trade-offs, complexity/metrics)
+  const conceptMastery = keywordRatio * 38;
+  const depthSignal = Math.min(18, depthHits * 6) + (hasMetricsOrComplexity ? 10 : 0);
+  const substanceBonus = wordCount >= 65 ? 16 : wordCount >= 35 ? 10 : 4;
+  const technicalKnowledge = clamp(
+    28 + conceptMastery + depthSignal + substanceBonus - hedgingHits * 3,
+    26,
+    97,
+  );
+
+  // 3. Communication (clarity, multi-sentence structure, transitions, examples, decisive tone)
   const idealLengthScore = wordCount >= 45 && wordCount <= 220 ? 22 : wordCount >= 25 ? 14 : 7;
   const sentenceScore = Math.min(18, sentenceCount * 5);
   const transitionBonus = Math.min(14, structureHits * 5);
   const exampleBonus = hasExample ? 8 : 0;
-  const communication = clamp(30 + idealLengthScore + sentenceScore + transitionBonus + exampleBonus, 32, 96);
+  const hedgePenalty = Math.min(16, hedgingHits * 6);
+  const communication = clamp(
+    30 + idealLengthScore + sentenceScore + transitionBonus + exampleBonus - hedgePenalty,
+    30,
+    96,
+  );
 
-  // 3. Confidence (assertive phrasing, low hedging, complete thought)
-  const completionScore = wordCount >= 55 ? 24 : wordCount >= 30 ? 16 : 8;
-  const assertiveness = matchedConcepts.length >= 2 ? 16 : 8;
-  const hedgePenalty = Math.min(24, hedgingHits * 8);
-  const confidence = clamp(42 + completionScore + assertiveness + (hasMetricsOrComplexity ? 6 : 0) - hedgePenalty, 30, 96);
+  const overall = clamp(accuracy * 0.38 + technicalKnowledge * 0.34 + communication * 0.28);
 
-  const overall = clamp(accuracy * 0.45 + communication * 0.3 + confidence * 0.25);
-
-  // Build tailored strengths
+  // Strengths
   const strengths = [];
   if (matchedConcepts.length >= 3) {
-    strengths.push(`Strong conceptual coverage—accurately referenced ${matchedConcepts.slice(0, 4).join(', ')}.`);
+    strengths.push(`Strong conceptual accuracy—referenced ${matchedConcepts.slice(0, 4).join(', ')}.`);
   } else if (matchedConcepts.length >= 1) {
-    strengths.push(`Touched on relevant core ideas (${matchedConcepts.join(', ')}).`);
+    strengths.push(`Addressed relevant fundamentals (${matchedConcepts.join(', ')}).`);
   }
-  if (structureHits >= 2 || sentenceCount >= 3) {
-    strengths.push('Well-paced, logical flow across multiple structured sentences.');
-  }
-  if (hasMetricsOrComplexity || hasExample) {
+  if (depthHits >= 1 || hasMetricsOrComplexity) {
     strengths.push(
       question?.mode === 'hr'
-        ? 'Grounded your story with concrete examples and measurable impact.'
-        : 'Backed up your explanation with practical examples or complexity/performance specifics.',
+        ? 'Quantified outcomes and demonstrated practical engineering ownership.'
+        : 'Demonstrated solid technical depth with complexity, trade-offs, or system internals.',
     );
   }
+  if (structureHits >= 2 || sentenceCount >= 3) {
+    strengths.push('Clear, structured multi-sentence explanation that is easy to follow.');
+  }
   if (hedgingHits === 0 && wordCount >= 35) {
-    strengths.push('Direct, decisive phrasing without hesitant filler words.');
+    strengths.push('Confident, direct phrasing without hesitant filler words.');
   }
   if (strengths.length === 0) {
-    strengths.push('Clear initial framing of the answer.');
+    strengths.push('Provided a clear initial framing of the topic.');
   }
 
-  // Build tailored weaknesses / improvements
+  // Weaknesses
   const weaknesses = [];
   if (missingConcepts.length > 0 && keywordRatio < 0.75) {
     weaknesses.push(
-      `Consider explicitly covering: ${missingConcepts.slice(0, 3).join(', ')} to raise technical completeness.`,
+      `Omitted several high-signal concepts: ${missingConcepts.slice(0, 3).join(', ')}.`,
     );
   }
   if (wordCount < 40) {
-    weaknesses.push('Expand your explanation slightly (target ~60–130 words) with why it matters and a trade-off.');
+    weaknesses.push('Answer is a bit thin on depth and leaves important edge cases unexplored.');
   }
   if (!hasExample) {
     weaknesses.push(
       question?.mode === 'hr'
-        ? 'Include a concrete STAR outcome with a measurable result (metrics, time saved, or user impact).'
-        : 'Add a brief real-world scenario or concrete code/architecture example to make the answer stand out.',
+        ? 'Lacks a concrete STAR example with measurable team or user impact.'
+        : 'Missing a concrete real-world scenario, code pattern, or production example.',
     );
   }
   if (hedgingHits > 0) {
-    weaknesses.push('Avoid tentative phrasing ("maybe", "I guess", "not sure")—state trade-offs and assumptions decisively.');
+    weaknesses.push('Contains uncertain filler phrasing ("maybe", "I guess", "not sure").');
   }
   if (weaknesses.length === 0 && question?.keyPoints?.length) {
-    weaknesses.push(`To push from great to exceptional, also highlight: ${question.keyPoints[question.keyPoints.length - 1]}`);
+    weaknesses.push(`Minor nuance left out: ${question.keyPoints[question.keyPoints.length - 1]}`);
+  }
+
+  // Actionable Suggestions for Improvement
+  const suggestions = [];
+  if (missingConcepts.length > 0) {
+    suggestions.push(
+      `Explicitly weave in ${missingConcepts.slice(0, 3).join(', ')} to tighten technical precision.`,
+    );
+  }
+  if (!hasMetricsOrComplexity) {
+    suggestions.push(
+      question?.mode === 'hr'
+        ? 'Quantify the Result step in your STAR story (e.g., latency reduced, % saved, or users impacted).'
+        : 'State time/space complexity, memory impact, or latency trade-offs to signal senior-level depth.',
+    );
+  }
+  if (!hasExample || structureHits < 2) {
+    suggestions.push(
+      question?.mode === 'hr'
+        ? 'Use clear Situation → Task → Action → Result transitions so interviewers can track your ownership.'
+        : 'Anchor your definition with a concise "In practice, for example..." production use case.',
+    );
+  }
+  if (hedgingHits > 0 || wordCount < 45) {
+    suggestions.push(
+      'Replace tentative qualifiers with crisp, decisive statements and expand to ~65–130 words.',
+    );
+  }
+  if (suggestions.length === 0) {
+    suggestions.push('Compare your phrasing against the ideal sample answer below to sharpen conciseness.');
   }
 
   return {
     overall,
     accuracy,
+    technicalKnowledge,
     communication,
-    confidence,
     matchedConcepts,
     missingConcepts,
     strengths: strengths.slice(0, 3),
     weaknesses: weaknesses.slice(0, 3),
+    suggestions: suggestions.slice(0, 3),
     improvedSampleAnswer: question?.sampleAnswer || '',
   };
 }
@@ -162,15 +230,15 @@ export function evaluateInterviewAnswer(question, rawAnswer) {
 export function summarizeSessionEvaluations(items) {
   const answered = items.filter((it) => !it.skipped && it.evaluation);
   if (answered.length === 0) {
-    return { overall: 0, accuracy: 0, communication: 0, confidence: 0 };
+    return { overall: 0, accuracy: 0, technicalKnowledge: 0, communication: 0 };
   }
-  const avg = (key) =>
-    Math.round(answered.reduce((acc, it) => acc + (it.evaluation?.[key] || 0), 0) / answered.length);
+  const avg = (picker) =>
+    Math.round(answered.reduce((acc, it) => acc + (picker(it.evaluation) || 0), 0) / answered.length);
 
   return {
-    overall: avg('overall'),
-    accuracy: avg('accuracy'),
-    communication: avg('communication'),
-    confidence: avg('confidence'),
+    overall: avg((e) => e.overall),
+    accuracy: avg((e) => e.accuracy),
+    technicalKnowledge: avg((e) => e.technicalKnowledge ?? e.confidence),
+    communication: avg((e) => e.communication),
   };
 }

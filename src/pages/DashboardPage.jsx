@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { FileText, MessagesSquare, Briefcase, Sparkles, Target, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { PageHeader } from '@/components/layout';
@@ -8,13 +9,23 @@ import { ResumeAtsCard } from '@/features/dashboard/ResumeAtsCard';
 import { InterviewCard } from '@/features/dashboard/InterviewCard';
 import { RecommendedJobsCard, RecentApplicationsCard } from '@/features/dashboard/JobsAndAppsSection';
 import { LearningCard } from '@/features/dashboard/LearningCard';
-import { applications, interviewStats, jobs, readiness, resumeSummary } from '@/data/mock';
+import { applications, jobs, readiness, resumeSummary } from '@/data/mock';
+import { interviewService } from '@/services/interviewService';
 import { greeting } from '@/lib/utils';
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const firstName = user?.fullName?.split(' ')[0] || 'there';
   const activeApps = applications.filter((a) => !['rejected', 'draft'].includes(a.status)).length;
+  const interviewSummary = useMemo(() => {
+    const sessions = interviewService.loadSessions();
+    const stats = interviewService.computeStats(sessions);
+    const spark =
+      stats.trendData.length >= 2
+        ? stats.trendData.map((d) => d.overall)
+        : readiness.history.map((h) => h.interview);
+    return { stats, spark };
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -60,13 +71,12 @@ export default function DashboardPage() {
 
         <StatCard
           label="Interview average"
-          value={interviewStats.average}
+          value={interviewSummary.stats.averageOverall}
           suffix="%"
-          delta={interviewStats.delta}
-          deltaLabel={`${interviewStats.sessions} sessions`}
+          deltaLabel={`${interviewSummary.stats.totalSessions} sessions`}
           icon={MessagesSquare}
         >
-          <Sparkline data={readiness.history.map((h) => h.interview)} color="var(--teal)" />
+          <Sparkline data={interviewSummary.spark} color="var(--teal)" />
         </StatCard>
 
         <StatCard

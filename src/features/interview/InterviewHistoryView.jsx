@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Award,
+  BarChart3,
   Calendar,
   Clock,
   Eye,
@@ -83,18 +84,18 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
     });
   };
 
+  const individualMetrics = [
+    { label: 'Accuracy', value: stats.averageAccuracy, hint: 'Factual & concept coverage' },
+    { label: 'Technical Knowledge', value: stats.averageTechnicalKnowledge, hint: 'Depth & trade-off mastery' },
+    { label: 'Communication', value: stats.averageCommunication, hint: 'Structure, clarity & examples' },
+  ];
+
   return (
     <div className="space-y-6 animate-fade-up">
       {/* KPI Overview */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Mock sessions"
-          value={stats.totalSessions}
-          icon={History}
-          deltaLabel="saved locally"
-        />
-        <StatCard
-          label="Average score"
+          label="Overall interview score"
           value={stats.averageOverall}
           suffix="/100"
           icon={TrendingUp}
@@ -110,6 +111,12 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
           <Badge tone={scoreTone(stats.bestScore)}>Top round</Badge>
         </StatCard>
         <StatCard
+          label="Completed interviews"
+          value={stats.totalSessions}
+          icon={History}
+          deltaLabel={`${stats.completionRate}% completion`}
+        />
+        <StatCard
           label="Questions answered"
           value={stats.totalQuestionsAnswered}
           icon={MessagesSquare}
@@ -120,16 +127,16 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
         </StatCard>
       </div>
 
-      {/* Trend & Mode Breakdown */}
+      {/* Individual Performance Metrics + Score Progression + Mode Breakdown */}
       {sessions.length > 0 && (
         <div className="grid gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2">
             <CardHeader
               title="Score progression"
-              description="Overall, accuracy, and communication across recent mock sessions"
+              description="Overall, accuracy, technical knowledge, and communication across recent interviews"
               icon={TrendingUp}
             />
-            <CardBody>
+            <CardBody className="space-y-5">
               {stats.trendData.length >= 2 ? (
                 <TrendChart
                   data={stats.trendData}
@@ -138,22 +145,37 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
                   series={[
                     { key: 'overall', name: 'Overall', color: 'var(--brand)' },
                     { key: 'accuracy', name: 'Accuracy', color: 'var(--teal)' },
-                    { key: 'communication', name: 'Communication', color: 'var(--violet)' },
+                    { key: 'technicalKnowledge', name: 'Technical Knowledge', color: 'var(--violet)' },
+                    { key: 'communication', name: 'Communication', color: 'var(--info)' },
                   ]}
                 />
               ) : (
                 <div className="flex h-[210px] items-center justify-center rounded-xl border border-dashed border-line text-xs text-muted">
-                  Complete at least 2 sessions to view your score trend chart.
+                  Complete at least 2 sessions to view your score progression chart.
                 </div>
               )}
+
+              {/* Individual Metric Bars */}
+              <div className="grid gap-3 sm:grid-cols-3">
+                {individualMetrics.map((m) => (
+                  <div key={m.label} className="rounded-xl border border-line bg-surface-2/40 p-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-muted">{m.label}</span>
+                      <span className="font-display text-sm font-semibold tabular-nums text-fg">{m.value}%</span>
+                    </div>
+                    <Progress value={m.value} tone={scoreTone(m.value)} size="sm" className="mt-2" />
+                    <p className="mt-1.5 text-[11px] text-subtle">{m.hint}</p>
+                  </div>
+                ))}
+              </div>
             </CardBody>
           </Card>
 
           <Card>
             <CardHeader
-              title="Average by mode"
-              description="Performance across interview formats"
-              icon={Sparkles}
+              title="Completion & mode breakdown"
+              description="Performance across interview types and domains"
+              icon={BarChart3}
             />
             <CardBody className="space-y-4">
               {stats.byMode.map((item) => (
@@ -175,11 +197,34 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
                 </div>
               ))}
 
-              <div className="rounded-xl border border-line bg-surface-2/40 p-3 text-xs text-muted">
-                Avg breakdown: Accuracy <strong className="text-fg">{stats.averageAccuracy}%</strong> · Communication{' '}
-                <strong className="text-fg">{stats.averageCommunication}%</strong> · Confidence{' '}
-                <strong className="text-fg">{stats.averageConfidence}%</strong>
+              <div className="rounded-xl border border-line bg-surface-2/40 p-3 text-xs space-y-1.5">
+                <div className="flex items-center justify-between text-muted">
+                  <span>Completion summary</span>
+                  <span className="font-semibold tabular-nums text-fg">
+                    {stats.totalQuestionsAnswered}/{stats.totalQuestions} Qs ({stats.completionRate}%)
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-muted">
+                  <span>Practice time logged</span>
+                  <span className="font-semibold tabular-nums text-fg">{formatMins(stats.totalDurationSeconds)}</span>
+                </div>
               </div>
+
+              {stats.byDomain.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-subtle">
+                    <Sparkles size={12} />
+                    Domains practiced
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {stats.byDomain.map((d) => (
+                      <Badge key={d.domain} tone={scoreTone(d.score)}>
+                        {d.domain} · {d.score}%
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
             </CardBody>
           </Card>
         </div>
@@ -188,8 +233,8 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
       {/* Filter Bar + Session List */}
       <Card>
         <CardHeader
-          title="Previous mock sessions"
-          description="Click any session to review answers, rubric scores, and improved sample responses"
+          title="Previous interview history"
+          description="Click any session to review answers, evaluation scores, suggestions, and ideal sample responses"
           icon={History}
         />
         <CardBody className="space-y-4">
@@ -238,7 +283,7 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
               title={sessions.length === 0 ? 'No mock interviews yet' : 'No matching sessions'}
               description={
                 sessions.length === 0
-                  ? 'Complete your first AI mock interview to track your accuracy, communication, and confidence.'
+                  ? 'Complete your first AI mock interview to track your accuracy, technical knowledge, and communication.'
                   : 'Try clearing your search or switching the mode/difficulty filters.'
               }
               action={
@@ -289,12 +334,14 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
                         <div className="font-semibold text-fg">{session.scores?.accuracy ?? 0}%</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-[10.5px] text-subtle">Comm</div>
-                        <div className="font-semibold text-fg">{session.scores?.communication ?? 0}%</div>
+                        <div className="text-[10.5px] text-subtle">Tech</div>
+                        <div className="font-semibold text-fg">
+                          {session.scores?.technicalKnowledge ?? session.scores?.confidence ?? 0}%
+                        </div>
                       </div>
                       <div className="text-center">
-                        <div className="text-[10.5px] text-subtle">Conf</div>
-                        <div className="font-semibold text-fg">{session.scores?.confidence ?? 0}%</div>
+                        <div className="text-[10.5px] text-subtle">Comm</div>
+                        <div className="font-semibold text-fg">{session.scores?.communication ?? 0}%</div>
                       </div>
                     </div>
 
@@ -366,8 +413,11 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
               <div className="grid flex-1 gap-3 sm:grid-cols-3">
                 {[
                   { label: 'Accuracy', value: selectedSession.scores?.accuracy || 0 },
+                  {
+                    label: 'Technical Knowledge',
+                    value: selectedSession.scores?.technicalKnowledge ?? selectedSession.scores?.confidence ?? 0,
+                  },
                   { label: 'Communication', value: selectedSession.scores?.communication || 0 },
-                  { label: 'Confidence', value: selectedSession.scores?.confidence || 0 },
                 ].map((m) => (
                   <div key={m.label} className="rounded-lg border border-line bg-surface p-3">
                     <div className="flex items-center justify-between text-xs">

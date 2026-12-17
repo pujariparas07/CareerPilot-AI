@@ -15,7 +15,7 @@ export default function InterviewHistoryPage() {
       <PageHeader
         eyebrow="Practice · History"
         title="Interview History"
-        description="Review past mock interviews, track accuracy, communication, and confidence trends, and study improved sample answers."
+        description="Review past mock interviews, track accuracy, technical knowledge, and communication trends, and study ideal sample answers."
         actions={
           <>
             <Button to="/interview" variant="secondary" icon={ArrowLeft}>

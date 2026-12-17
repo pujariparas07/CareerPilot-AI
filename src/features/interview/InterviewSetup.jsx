@@ -29,7 +29,7 @@ const DOMAIN_ICONS = {
   Java: Layers,
   'AI/ML': BrainCircuit,
   'Web Development': Globe,
-  'Data Structures': Network,
+  DSA: Network,
   'System Design': Sparkles,
   'SQL & Databases': Database,
 };
@@ -249,19 +249,19 @@ export function InterviewSetup({
                 <li className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-brand" />
                   <span>
-                    <strong className="text-fg">Accuracy</strong> — concept coverage & depth
-                  </span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-teal" />
-                  <span>
-                    <strong className="text-fg">Communication</strong> — structure & clarity
+                    <strong className="text-fg">Accuracy</strong> — factual precision &amp; concept coverage
                   </span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-violet" />
                   <span>
-                    <strong className="text-fg">Confidence</strong> — decisive, direct phrasing
+                    <strong className="text-fg">Technical Knowledge</strong> — depth, internals &amp; trade-offs
+                  </span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-teal" />
+                  <span>
+                    <strong className="text-fg">Communication</strong> — structure, clarity &amp; examples
                   </span>
                 </li>
               </ul>

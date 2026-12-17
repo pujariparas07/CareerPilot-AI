@@ -50,9 +50,9 @@ export const INTERVIEW_DOMAINS = [
     popular: true,
   },
   {
-    id: 'Data Structures',
-    label: 'Data Structures',
-    tagline: 'Trees, graphs, hashing, DP & complexity',
+    id: 'DSA',
+    label: 'DSA',
+    tagline: 'Arrays, trees, graphs, DP & complexity',
     popular: true,
   },
   {
@@ -477,11 +477,11 @@ export const QUESTION_BANK = [
       'XSS (Cross-Site Scripting) executes attacker-controlled JavaScript inside the victim’s browser origin, allowing session or data theft. Defense-in-depth includes framework auto-escaping, sanitizing any rich HTML with DOMPurify, enforcing a strict Content Security Policy (CSP) without `unsafe-inline`, and marking session cookies `HttpOnly`. CSRF (Cross-Site Request Forgery), by contrast, exploits the browser automatically attaching cookies on cross-origin requests to perform unwanted actions. We mitigate CSRF by setting `SameSite=Lax` or `Strict` on session cookies, requiring custom headers or anti-CSRF synchronizer tokens on state-changing endpoints, and validating `Origin` headers server-side.',
   },
 
-  // ===================== DATA STRUCTURES =====================
+  // ===================== DSA =====================
   {
     id: 'dsa_b1',
     mode: 'technical',
-    domain: 'Data Structures',
+    domain: 'DSA',
     difficulty: 'beginner',
     estimatedMinutes: 3,
     prompt: 'Compare arrays and linked lists in terms of memory layout, access time, and insertion/deletion complexity.',
@@ -498,7 +498,7 @@ export const QUESTION_BANK = [
   {
     id: 'dsa_b2',
     mode: 'technical',
-    domain: 'Data Structures',
+    domain: 'DSA',
     difficulty: 'beginner',
     estimatedMinutes: 3,
     prompt: 'When would you use a Stack versus a Queue, and how can you implement a Queue using two Stacks?',
@@ -515,7 +515,7 @@ export const QUESTION_BANK = [
   {
     id: 'dsa_i1',
     mode: 'technical',
-    domain: 'Data Structures',
+    domain: 'DSA',
     difficulty: 'intermediate',
     estimatedMinutes: 4,
     prompt: 'Compare BFS and DFS on graphs. How do you detect a cycle in an undirected graph vs a directed graph?',
@@ -532,7 +532,7 @@ export const QUESTION_BANK = [
   {
     id: 'dsa_i2',
     mode: 'technical',
-    domain: 'Data Structures',
+    domain: 'DSA',
     difficulty: 'intermediate',
     estimatedMinutes: 4,
     prompt: 'How does a Min-Heap / Priority Queue work, and how would you use one to find the Top K frequent elements in O(n log k)?',
@@ -549,7 +549,7 @@ export const QUESTION_BANK = [
   {
     id: 'dsa_a1',
     mode: 'technical',
-    domain: 'Data Structures',
+    domain: 'DSA',
     difficulty: 'advanced',
     estimatedMinutes: 5,
     prompt: 'What problem does a Trie (Prefix Tree) solve better than a Hash Table, and how do you optimize its memory footprint in production?',
@@ -562,6 +562,40 @@ export const QUESTION_BANK = [
     ],
     sampleAnswer:
       'While a hash table excels at exact-match lookups in O(L) time for a word of length L, it cannot efficiently retrieve all keys matching a prefix or iterate in sorted order. A Trie stores characters along tree edges so prefix matching, autocomplete, and spell-check queries run in O(L + results) without scanning the entire dictionary. Because naive tries waste memory on sparse 26-element child arrays per node, in production I optimize them using a Radix Tree (compressed trie) that merges single-child chains into one edge, or by storing children in compact hash maps/sorted arrays on sparse lower levels.',
+  },
+  {
+    id: 'dsa_i3',
+    mode: 'technical',
+    domain: 'DSA',
+    difficulty: 'intermediate',
+    estimatedMinutes: 4,
+    prompt: 'Explain the difference between Top-Down (Memoization) and Bottom-Up (Tabulation) Dynamic Programming, and when you prefer each.',
+    hint: 'Cover recursion stack overflow, subproblem coverage, and space optimization.',
+    expectedKeywords: ['memoization', 'tabulation', 'subproblem', 'overlapping', 'recursion', 'space', 'stack'],
+    keyPoints: [
+      'Both require optimal substructure and overlapping subproblems.',
+      'Top-Down caches recursive calls lazily (only computes reachable states) but risks recursion stack overflow.',
+      'Bottom-Up fills a DP table iteratively, avoids call-stack overhead, and enables rolling-array space optimization.',
+    ],
+    sampleAnswer:
+      'Dynamic Programming applies when a problem has overlapping subproblems and optimal substructure. Top-Down (memoization) starts from the original problem recursively and caches computed subproblems—its main advantage is writing natural recursive transitions and only evaluating reachable states, though deep recursion can overflow the call stack. Bottom-Up (tabulation) computes smaller subproblems iteratively in topological order inside a table; it avoids recursion overhead and often lets us compress space from O(n^2) to O(n) or O(1) using rolling arrays.',
+  },
+  {
+    id: 'dsa_a2',
+    mode: 'technical',
+    domain: 'DSA',
+    difficulty: 'advanced',
+    estimatedMinutes: 5,
+    prompt: 'How does the Disjoint Set Union (Union-Find) data structure achieve nearly O(1) amortized time, and where is it applied?',
+    hint: 'Discuss path compression, union by rank/size, inverse Ackermann α(n), and Kruskal’s MST.',
+    expectedKeywords: ['path compression', 'rank', 'amortized', 'connected', 'kruskal', 'cycle', 'parent'],
+    keyPoints: [
+      'Maintains disjoint sets with `find` and `union` operations.',
+      'Combining Path Compression with Union by Rank/Size brings amortized time to O(α(n)), practically constant.',
+      'Used in Kruskal’s Minimum Spanning Tree, dynamic connectivity, and undirected cycle detection.',
+    ],
+    sampleAnswer:
+      'Disjoint Set Union (Union-Find) tracks dynamic connected components through `find(x)` and `union(a, b)`. By applying two optimizations together—Path Compression during `find` to flatten trees directly toward the root, and Union by Rank/Size to always attach the shorter tree under the taller one—the amortized time per operation drops to O(α(n)), the inverse Ackermann function, which is effectively constant for any realistic input size. I use Union-Find in Kruskal’s Minimum Spanning Tree algorithm, network connectivity checks, and incremental cycle detection in undirected graphs.',
   },
 
   // ===================== SYSTEM DESIGN =====================
@@ -842,8 +876,8 @@ export const INITIAL_INTERVIEW_SESSIONS = [
     scores: {
       overall: 82,
       accuracy: 84,
+      technicalKnowledge: 82,
       communication: 81,
-      confidence: 80,
     },
     items: [
       {
@@ -859,16 +893,20 @@ export const INITIAL_INTERVIEW_SESSIONS = [
         evaluation: {
           overall: 85,
           accuracy: 88,
+          technicalKnowledge: 84,
           communication: 84,
-          confidence: 82,
           matchedConcepts: ['stack', 'microtask', 'promise', 'macrotask', 'settimeout'],
-          missingConcepts: ['render'],
+          missingConcepts: ['render', 'queue'],
           strengths: [
             'Accurately explained execution priority between Microtasks and Macrotasks.',
             'Clear, concise pacing with a concrete `Promise` vs `setTimeout` comparison.',
           ],
           weaknesses: [
-            'Could also mention browser rendering/paint timing between macrotasks and microtask starvation risk.',
+            'Omitted browser rendering/paint timing between macrotasks and microtask starvation risk.',
+          ],
+          suggestions: [
+            'Mention that draining an unbounded microtask queue blocks browser rendering and user input.',
+            'Reference `queueMicrotask` alongside `Promise.then` to show broader runtime knowledge.',
           ],
           improvedSampleAnswer: QUESTION_BANK.find((q) => q.id === 'web_i1').sampleAnswer,
         },
@@ -885,8 +923,8 @@ export const INITIAL_INTERVIEW_SESSIONS = [
         evaluation: {
           overall: 80,
           accuracy: 81,
+          technicalKnowledge: 81,
           communication: 79,
-          confidence: 78,
           matchedConcepts: ['profiler', 'virtualization', 'lazy', 'state', 're-render'],
           missingConcepts: ['memo', 'bundle'],
           strengths: [
@@ -894,7 +932,11 @@ export const INITIAL_INTERVIEW_SESSIONS = [
             'Identified state colocation and list virtualization effectively.',
           ],
           weaknesses: [
-            'Mention selective memoization (`React.memo`, `useCallback`) and bundle splitting specifics.',
+            'Did not cover selective memoization (`React.memo`, `useCallback`) or bundle-size analysis.',
+          ],
+          suggestions: [
+            'Add a brief example of using `React.memo` only on verified hot paths rather than everywhere.',
+            'Mention pairing Chrome Lighthouse/Performance traces with React Profiler.',
           ],
           improvedSampleAnswer: QUESTION_BANK.find((q) => q.id === 'web_i2').sampleAnswer,
         },
@@ -911,15 +953,18 @@ export const INITIAL_INTERVIEW_SESSIONS = [
         evaluation: {
           overall: 81,
           accuracy: 83,
+          technicalKnowledge: 81,
           communication: 80,
-          confidence: 80,
-          matchedConcepts: ['key', 'diff', 'state', 'index', 'dom'],
-          missingConcepts: ['identity'],
+          matchedConcepts: ['key', 'diff', 'state', 'index', 'dom', 'identity'],
+          missingConcepts: ['re-render'],
           strengths: [
             'Directly connected stable keys to preserving component state during list reordering.',
           ],
           weaknesses: [
-            'Give a concrete UI bug example (like form input state jumping rows) to make the answer even more memorable.',
+            'Missing a concrete UI bug illustration when array indexes are used as keys.',
+          ],
+          suggestions: [
+            'Include a quick example—like uncontrolled input text sticking to the wrong row after deleting an item.',
           ],
           improvedSampleAnswer: QUESTION_BANK.find((q) => q.id === 'web_b1').sampleAnswer,
         },
@@ -939,8 +984,8 @@ export const INITIAL_INTERVIEW_SESSIONS = [
     scores: {
       overall: 84,
       accuracy: 82,
+      technicalKnowledge: 83,
       communication: 87,
-      confidence: 84,
     },
     items: [
       {
@@ -955,8 +1000,8 @@ export const INITIAL_INTERVIEW_SESSIONS = [
         evaluation: {
           overall: 86,
           accuracy: 84,
+          technicalKnowledge: 84,
           communication: 89,
-          confidence: 85,
           matchedConcepts: ['built', 'project', 'team', 'role', 'impact'],
           missingConcepts: ['skills'],
           strengths: [
@@ -964,7 +1009,10 @@ export const INITIAL_INTERVIEW_SESSIONS = [
             'Confident, enthusiastic closing connecting your background to the team.',
           ],
           weaknesses: [
-            'Explicitly name 2–3 core technical skills aligned with the job description.',
+            'Did not explicitly name the core stack or domain skills aligned with the role.',
+          ],
+          suggestions: [
+            'Explicitly weave in 2–3 core technical skills (e.g., FastAPI, PostgreSQL, React) matched to the job.',
           ],
           improvedSampleAnswer: QUESTION_BANK.find((q) => q.id === 'hr_b1').sampleAnswer,
         },
@@ -981,15 +1029,18 @@ export const INITIAL_INTERVIEW_SESSIONS = [
         evaluation: {
           overall: 82,
           accuracy: 80,
+          technicalKnowledge: 82,
           communication: 85,
-          confidence: 83,
           matchedConcepts: ['debug', 'fixed', 'issue', 'cause'],
           missingConcepts: ['tested', 'result'],
           strengths: [
             'Clearly articulated root cause and concrete fix with measurable latency improvement.',
           ],
           weaknesses: [
-            'Add a brief line on verification/tests or safeguards added to prevent regressions.',
+            'Lacks follow-up on automated tests or monitoring added to prevent regressions.',
+          ],
+          suggestions: [
+            'Close your STAR Result by sharing the regression safeguard (CI budget or integration test) you put in place.',
           ],
           improvedSampleAnswer: QUESTION_BANK.find((q) => q.id === 'hr_b2').sampleAnswer,
         },
@@ -998,9 +1049,9 @@ export const INITIAL_INTERVIEW_SESSIONS = [
   },
   {
     id: 'int_102',
-    title: 'Data Structures · Intermediate Mixed',
+    title: 'DSA · Intermediate Mixed',
     mode: 'mixed',
-    domain: 'Data Structures',
+    domain: 'DSA',
     difficulty: 'intermediate',
     createdAt: daysFromNow(-6),
     durationSeconds: 920,
@@ -1009,14 +1060,14 @@ export const INITIAL_INTERVIEW_SESSIONS = [
     scores: {
       overall: 71,
       accuracy: 69,
+      technicalKnowledge: 70,
       communication: 74,
-      confidence: 70,
     },
     items: [
       {
         questionId: 'dsa_i1',
         prompt: 'Compare BFS and DFS on graphs. How do you detect a cycle in an undirected graph vs a directed graph?',
-        domain: 'Data Structures',
+        domain: 'DSA',
         mode: 'technical',
         difficulty: 'intermediate',
         userAnswer:
@@ -1025,8 +1076,8 @@ export const INITIAL_INTERVIEW_SESSIONS = [
         evaluation: {
           overall: 68,
           accuracy: 66,
+          technicalKnowledge: 68,
           communication: 71,
-          confidence: 68,
           matchedConcepts: ['shortest', 'queue', 'stack', 'parent', 'cycle'],
           missingConcepts: ['visiting', 'visited', 'directed'],
           strengths: [
@@ -1034,6 +1085,10 @@ export const INITIAL_INTERVIEW_SESSIONS = [
           ],
           weaknesses: [
             'Missed explaining 3-state tracking (unvisited, visiting, visited) required for directed graph cycle detection.',
+          ],
+          suggestions: [
+            'Contrast undirected parent-tracking with directed 3-color DFS (back-edge to an active recursion-stack node).',
+            'State time and space complexity O(V + E) explicitly to demonstrate algorithmic rigor.',
           ],
           improvedSampleAnswer: QUESTION_BANK.find((q) => q.id === 'dsa_i1').sampleAnswer,
         },
@@ -1050,15 +1105,19 @@ export const INITIAL_INTERVIEW_SESSIONS = [
         evaluation: {
           overall: 74,
           accuracy: 72,
+          technicalKnowledge: 72,
           communication: 77,
-          confidence: 72,
           matchedConcepts: ['team', 'agreed'],
           missingConcepts: ['data', 'trade-off', 'compromise'],
           strengths: [
             'Showed constructive compromise and focus on shipping.',
           ],
           weaknesses: [
-            'Elaborate on how you listened to their perspective and used objective data/benchmarks.',
+            'Brief on how you listened to their perspective and backed the decision with concrete data.',
+          ],
+          suggestions: [
+            'Highlight the specific trade-offs you evaluated (payload size, caching, setup time) before aligning.',
+            'Include a reflection on what you learned from resolving the disagreement.',
           ],
           improvedSampleAnswer: QUESTION_BANK.find((q) => q.id === 'hr_i1').sampleAnswer,
         },

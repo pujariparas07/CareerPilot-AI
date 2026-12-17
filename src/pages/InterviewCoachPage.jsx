@@ -14,7 +14,7 @@ import { interviewService } from '@/services/interviewService';
 import { scoreTone } from '@/lib/utils';
 
 function resolveDefaultDomain(user) {
-  const target = user?.targetDomain;
+  const target = user?.targetDomain === 'Data Structures' ? 'DSA' : user?.targetDomain;
   if (target && INTERVIEW_DOMAINS.some((d) => d.id === target)) return target;
   return 'Web Development';
 }
@@ -133,7 +133,7 @@ export default function InterviewCoachPage() {
       <PageHeader
         eyebrow="Practice"
         title="AI Interview Coach"
-        description="Simulate realistic technical, HR, and mixed interviews with instant scoring on accuracy, communication, and confidence."
+        description="Simulate realistic technical, HR, and mixed interviews with instant scoring on accuracy, technical knowledge, and communication."
         actions={
           stage !== 'active' && (
             <>
@@ -166,7 +166,7 @@ export default function InterviewCoachPage() {
           onChange={(v) => switchTopTab(v)}
           items={[
             { value: 'practice', label: stage === 'summary' ? 'Session Summary' : 'Interview Setup', icon: Play },
-            { value: 'history', label: 'Session History', icon: History, count: sessions.length },
+            { value: 'history', label: 'Performance & History', icon: History, count: sessions.length },
           ]}
         />
       )}
