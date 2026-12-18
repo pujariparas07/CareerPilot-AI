@@ -16,9 +16,10 @@ export function InterviewCard() {
 
   const metrics = [
     { label: 'Overall Score', score: stats.averageOverall },
-    { label: 'Accuracy', score: stats.averageAccuracy },
-    { label: 'Technical Knowledge', score: stats.averageTechnicalKnowledge },
-    { label: 'Communication', score: stats.averageCommunication },
+    { label: 'Accuracy (40%)', score: stats.averageAccuracy },
+    { label: 'Concepts (30%)', score: stats.averageTechnicalKnowledge },
+    { label: 'Completeness (20%)', score: stats.averageCompleteness },
+    { label: 'Clarity (10%)', score: stats.averageCommunication },
   ];
 
   const recent = sessions.slice(0, 3);
@@ -36,9 +37,12 @@ export function InterviewCard() {
         }
       />
       <CardBody className="flex flex-1 flex-col justify-between gap-5">
-        <div className="grid grid-cols-2 gap-3">
-          {metrics.map((item) => (
-            <div key={item.label} className="rounded-xl border border-line bg-surface-2/40 p-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {metrics.map((item, idx) => (
+            <div
+              key={item.label}
+              className={`rounded-xl border border-line bg-surface-2/40 p-3 ${idx === 0 ? 'col-span-2 sm:col-span-1' : ''}`}
+            >
               <div className="flex items-center justify-between gap-1 text-xs">
                 <span className="truncate text-muted">{item.label}</span>
                 <span className="font-semibold tabular-nums text-fg">{item.score}%</span>

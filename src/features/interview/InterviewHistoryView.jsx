@@ -1,9 +1,15 @@
 import { useMemo, useState } from 'react';
 import {
+  ArrowDownRight,
+  ArrowUpRight,
   Award,
   BarChart3,
+  BookOpen,
   Calendar,
+  CheckCircle2,
+  CircleAlert,
   Clock,
+  Database,
   Eye,
   History,
   MessagesSquare,
@@ -30,6 +36,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { ScoreRing, TrendChart } from '@/components/charts';
+import { interviewApi } from '@/services/interviewApi';
 import { interviewService } from '@/services/interviewService';
 import { InterviewFeedbackPanel } from './InterviewFeedbackPanel';
 import { formatDate, scoreLabel, scoreTone, timeAgo } from '@/lib/utils';
@@ -44,7 +51,13 @@ function formatMins(seconds = 0) {
   return `${Math.max(1, Math.round(seconds / 60))}m`;
 }
 
-export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, onRetakeConfig }) {
+export function InterviewHistoryView({
+  sessions,
+  storageConfigured = false,
+  onSessionsChange,
+  onStartNew,
+  onRetakeConfig,
+}) {
   const toast = useToast();
   const [search, setSearch] = useState('');
   const [modeFilter, setModeFilter] = useState('all');
@@ -70,6 +83,9 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
     e?.stopPropagation();
     const updated = interviewService.deleteSession(sessionId);
     onSessionsChange(updated);
+    if (storageConfigured) {
+      interviewApi.deleteStoredSession(sessionId).catch(() => {});
+    }
     if (selectedSession?.id === sessionId) setSelectedSession(null);
     toast({ title: 'Mock session deleted' });
   };
@@ -85,9 +101,10 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
   };
 
   const individualMetrics = [
-    { label: 'Accuracy', value: stats.averageAccuracy, hint: 'Factual & concept coverage' },
-    { label: 'Technical Knowledge', value: stats.averageTechnicalKnowledge, hint: 'Depth & trade-off mastery' },
-    { label: 'Communication', value: stats.averageCommunication, hint: 'Structure, clarity & examples' },
+    { label: 'Accuracy (40%)', value: stats.averageAccuracy, hint: 'Factual correctness' },
+    { label: 'Concepts (30%)', value: stats.averageTechnicalKnowledge, hint: 'Depth & trade-offs' },
+    { label: 'Completeness (20%)', value: stats.averageCompleteness, hint: 'Key concept coverage' },
+    { label: 'Clarity (10%)', value: stats.averageCommunication, hint: 'Structure & conciseness' },
   ];
 
   return (
@@ -145,8 +162,9 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
                   series={[
                     { key: 'overall', name: 'Overall', color: 'var(--brand)' },
                     { key: 'accuracy', name: 'Accuracy', color: 'var(--teal)' },
-                    { key: 'technicalKnowledge', name: 'Technical Knowledge', color: 'var(--violet)' },
-                    { key: 'communication', name: 'Communication', color: 'var(--info)' },
+                    { key: 'technicalKnowledge', name: 'Concepts', color: 'var(--violet)' },
+                    { key: 'completeness', name: 'Completeness', color: 'var(--warning)' },
+                    { key: 'communication', name: 'Clarity', color: 'var(--info)' },
                   ]}
                 />
               ) : (
@@ -156,7 +174,7 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
               )}
 
               {/* Individual Metric Bars */}
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {individualMetrics.map((m) => (
                   <div key={m.label} className="rounded-xl border border-line bg-surface-2/40 p-3">
                     <div className="flex items-center justify-between text-xs">
@@ -212,19 +230,153 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
 
               {stats.byDomain.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-subtle">
-                    <Sparkles size={12} />
-                    Domains practiced
+                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-subtle">
+                    <span className="flex items-center gap-1.5">
+                      <Sparkles size={12} />
+                      Domain-wise performance
+                    </span>
+                    <Badge tone={storageConfigured ? 'teal' : 'neutral'} icon={Database}>
+                      {storageConfigured ? 'PostgreSQL' : 'Local'}
+                    </Badge>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="space-y-2 pt-1">
                     {stats.byDomain.map((d) => (
-                      <Badge key={d.domain} tone={scoreTone(d.score)}>
-                        {d.domain} · {d.score}%
-                      </Badge>
+                      <div key={d.domain} className="rounded-lg border border-line bg-surface-2/35 p-2.5 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium text-fg">
+                            {d.domain}{' '}
+                            <span className="font-normal text-subtle">
+                              ({d.count} {d.count === 1 ? 'session' : 'sessions'} · {d.questionsCount} Qs)
+                            </span>
+                          </span>
+                          <Badge tone={scoreTone(d.score)}>{d.score}/100</Badge>
+                        </div>
+                        <Progress value={d.score} tone={scoreTone(d.score)} size="sm" className="mt-1.5" />
+                      </div>
                     ))}
                   </div>
                 </div>
               )}
+            </CardBody>
+          </Card>
+        </div>
+      )}
+
+      {/* Concept Analytics, Improvement Suggestions & Previous Interview Comparisons */}
+      {sessions.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-3">
+          {/* Strongest & Weakest Concepts */}
+          <Card>
+            <CardHeader
+              title="Concept Mastery"
+              description="Strongest vs weakest concepts across evaluated answers"
+              icon={Sparkles}
+            />
+            <CardBody className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-success">
+                  <CheckCircle2 size={12} />
+                  Strongest concepts
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {stats.strongestConcepts.length ? (
+                    stats.strongestConcepts.map((c) => (
+                      <Badge key={c.concept} tone="success">
+                        {c.concept} · {c.count}x
+                      </Badge>
+                    ))
+                  ) : (
+                    <span className="text-xs text-muted">Complete evaluated sessions to see mastered concepts.</span>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-warning">
+                  <CircleAlert size={12} />
+                  Weakest concepts
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {stats.weakestConcepts.length ? (
+                    stats.weakestConcepts.map((c) => (
+                      <Badge key={c.concept} tone={c.incorrectCount > 0 ? 'danger' : 'warning'}>
+                        {c.concept}
+                        {c.incorrectCount > 0 ? ` (${c.incorrectCount} err)` : ` (${c.missingCount} missed)`}
+                      </Badge>
+                    ))
+                  ) : (
+                    <span className="text-xs text-muted">No recurring concept gaps detected.</span>
+                  )}
+                </div>
+              </div>
+            </CardBody>
+          </Card>
+
+          {/* Improvement Suggestions */}
+          <Card>
+            <CardHeader
+              title="Improvement Suggestions"
+              description="Prioritized study recommendations from your performance history"
+              icon={BookOpen}
+            />
+            <CardBody>
+              {stats.improvementSuggestions.length ? (
+                <ul className="space-y-2.5 text-xs leading-relaxed text-fg">
+                  {stats.improvementSuggestions.map((tip, idx) => (
+                    <li key={idx} className="flex items-start gap-2 rounded-lg border border-line bg-surface-2/35 p-2.5">
+                      <ArrowUpRight size={14} className="mt-0.5 shrink-0 text-brand" />
+                      <span>{tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-muted">
+                  Submit answers in mock interviews to receive personalized improvement suggestions.
+                </p>
+              )}
+            </CardBody>
+          </Card>
+
+          {/* Previous Interview Comparisons */}
+          <Card>
+            <CardHeader
+              title="Previous Interview Comparisons"
+              description="Session-to-session and domain-level score progression"
+              icon={TrendingUp}
+            />
+            <CardBody className="space-y-2.5">
+              {stats.previousComparisons.slice(0, 5).map((comp) => (
+                <div
+                  key={comp.id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-2/35 p-2.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-fg">{comp.domain}</div>
+                    <div className="text-[11px] text-subtle">
+                      {timeAgo(comp.createdAt)} · {comp.difficulty}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Badge tone={scoreTone(comp.overall)}>{comp.overall}/100</Badge>
+                    {comp.deltaFromPrevious !== null && (
+                      <Badge
+                        tone={comp.deltaFromPrevious >= 0 ? 'success' : 'danger'}
+                        icon={comp.deltaFromPrevious >= 0 ? ArrowUpRight : ArrowDownRight}
+                        title="Change vs immediately previous session"
+                      >
+                        {comp.deltaFromPrevious >= 0 ? `+${comp.deltaFromPrevious}` : comp.deltaFromPrevious}
+                      </Badge>
+                    )}
+                    {comp.domainDeltaFromPrevious !== null && comp.domainDeltaFromPrevious !== comp.deltaFromPrevious && (
+                      <Badge tone="neutral" title={`Change vs previous ${comp.domain} session`}>
+                        {comp.domainDeltaFromPrevious >= 0
+                          ? `+${comp.domainDeltaFromPrevious} dom`
+                          : `${comp.domainDeltaFromPrevious} dom`}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              ))}
             </CardBody>
           </Card>
         </div>
@@ -334,9 +486,15 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
                         <div className="font-semibold text-fg">{session.scores?.accuracy ?? 0}%</div>
                       </div>
                       <div className="text-center">
-                        <div className="text-[10.5px] text-subtle">Tech</div>
+                        <div className="text-[10.5px] text-subtle">Con</div>
                         <div className="font-semibold text-fg">
                           {session.scores?.technicalKnowledge ?? session.scores?.confidence ?? 0}%
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-[10.5px] text-subtle">Comp</div>
+                        <div className="font-semibold text-fg">
+                          {session.scores?.completeness ?? session.scores?.technicalKnowledge ?? 0}%
                         </div>
                       </div>
                       <div className="text-center">
@@ -410,14 +568,18 @@ export function InterviewHistoryView({ sessions, onSessionsChange, onStartNew, o
           <div className="space-y-5">
             <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface-2/40 p-4 sm:flex-row sm:items-center">
               <ScoreRing value={selectedSession.scores?.overall || 0} size={88} stroke={8} label="Overall" />
-              <div className="grid flex-1 gap-3 sm:grid-cols-3">
+              <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  { label: 'Accuracy', value: selectedSession.scores?.accuracy || 0 },
+                  { label: 'Accuracy (40%)', value: selectedSession.scores?.accuracy || 0 },
                   {
-                    label: 'Technical Knowledge',
+                    label: 'Concepts (30%)',
                     value: selectedSession.scores?.technicalKnowledge ?? selectedSession.scores?.confidence ?? 0,
                   },
-                  { label: 'Communication', value: selectedSession.scores?.communication || 0 },
+                  {
+                    label: 'Completeness (20%)',
+                    value: selectedSession.scores?.completeness ?? selectedSession.scores?.technicalKnowledge ?? 0,
+                  },
+                  { label: 'Clarity (10%)', value: selectedSession.scores?.communication || 0 },
                 ].map((m) => (
                   <div key={m.label} className="rounded-lg border border-line bg-surface p-3">
                     <div className="flex items-center justify-between text-xs">

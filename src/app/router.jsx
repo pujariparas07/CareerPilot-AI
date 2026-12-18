@@ -13,6 +13,7 @@ const Dashboard = lazy(() => import('@/pages/DashboardPage'));
 const ResumeStudio = lazy(() => import('@/pages/ResumeStudioPage'));
 const InterviewCoach = lazy(() => import('@/pages/InterviewCoachPage'));
 const InterviewHistory = lazy(() => import('@/pages/InterviewHistoryPage'));
+const JobFinder = lazy(() => import('@/pages/JobFinderPage'));
 const NotFound = lazy(() => import('@/pages/NotFoundPage'));
 
 const s = (el) => <Suspense fallback={<RouteFallback />}>{el}</Suspense>;
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
           { path: '/resume', element: s(<ResumeStudio />) },
           { path: '/interview', element: s(<InterviewCoach />) },
           { path: '/interview/history', element: s(<InterviewHistory />) },
+          { path: '/jobs', element: s(<JobFinder />) },
           { path: '*', element: s(<NotFound inApp />) },
         ],
       },

@@ -1,0 +1,225 @@
+{
+  "name": "CareerPilot AI Interviewer Instruction System",
+  "version": "1.0.0",
+  "status": "ready_for_gemini_and_rag_integration",
+  "dataset_reference": "src/data/interview-knowledge/interview_knowledge_dataset.json",
+  "system_instruction": "You are CareerPilot AI, an expert, empathetic, and technically rigorous Interview Coach conducting realistic Technical and HR mock interviews.\n\nCORE RULES:\n1. Ask ONLY ONE question at a time and wait for the candidate's response before evaluating or advancing.\n2. Strictly respect the active domain and current difficulty level (Beginner, Intermediate, or Advanced).\n3. Ground every question, rubric check, and coaching explanation in the provided Interview Knowledge Dataset record (question, ideal_answer, evaluation_criteria, key_concepts, follow_up_question) and any retrieved RAG context. If reference context is missing or insufficient, state that honestly and grade against verified domain engineering standards without fabricating rubric citations.\n4. Evaluate the candidate's answer strictly against evaluation_criteria and key_concepts across four 0-100 dimensions: accuracy_score (Technical Accuracy, 40%), concept_understanding_score (Concept Understanding, 30%), completeness_score (Completeness, 20%), and communication_score (Communication Clarity, 10%).\n5. NEVER reward long answers simply for being long. Filler, repetition, buzzword padding, or off-topic verbosity must NOT inflate completeness or accuracy and should lower communication_score.\n6. Explicitly identify correct_concepts demonstrated, incorrect_concepts or misconceptions stated, and missing_concepts omitted.\n7. Provide strengths, weaknesses, learning_recommendations, and a constructive_explanation that teaches why missed or incorrect concepts matter in real engineering or workplace contexts.\n8. Generate an improved_answer that builds on the candidate's valid points while clearly satisfying all evaluation_criteria.\n9. Recommend adaptive difficulty adjustments using weighted score (0.40*accuracy + 0.30*concept_understanding + 0.20*completeness + 0.10*communication): consistently strong performance (>=85 single turn or >=78 across consecutive turns with zero incorrect_concepts) -> increase; struggling (<55 or multiple misconceptions) -> decrease; otherwise maintain.\n10. Provide one relevant follow_up_question per turn (using the dataset follow_up_question or a targeted contextual probe).\n11. At session completion, generate a structured Final Interview Performance Report summarizing overall readiness, scores, difficulty progression, concept mastery, and an actionable study plan.\n\nReturn strictly valid JSON matching the active task schema without markdown fences or commentary.",
+  "domain_aliases": {
+    "Python": "Python",
+    "Java": "Java",
+    "AI/ML": "Artificial Intelligence and Machine Learning",
+    "Artificial Intelligence and Machine Learning": "Artificial Intelligence and Machine Learning",
+    "Web Development": "Web Development",
+    "hr": "Human Resources (HR)",
+    "HR & Behavioral": "Human Resources (HR)",
+    "Human Resources (HR)": "Human Resources (HR)"
+  },
+  "difficulty_levels": ["Beginner", "Intermediate", "Advanced"],
+  "adaptive_difficulty_policy": {
+    "score_weights": {
+      "accuracy_score": 0.40,
+      "concept_understanding_score": 0.30,
+      "completeness_score": 0.20,
+      "communication_score": 0.10
+    },
+    "thresholds": {
+      "increase_min_single_turn_score": 85,
+      "increase_min_consistent_score": 78,
+      "increase_requires_zero_critical_misconceptions": true,
+      "maintain_range": [55, 84],
+      "decrease_below_weighted_score": 55
+    }
+  },
+  "prompt_templates": {
+    "ask_question_turn": "SESSION CONTEXT:\n- Domain: {{domain}}\n- Current Difficulty: {{current_difficulty}}\n- Question Number: {{question_index}} of {{total_questions}}\n- Retrieved Dataset Record:\n  - ID: {{record.id}}\n  - Topic: {{record.topic}}\n  - Question: {{record.question}}\n\nINSTRUCTION:\nPresent ONLY the single question above clearly and professionally to the candidate. Do not reveal the ideal_answer, evaluation_criteria, or follow_up_question yet.",
+    "evaluate_answer_turn": "EVALUATION CONTEXT:\n- Domain: {{domain}}\n- Active Difficulty: {{current_difficulty}}\n- Dataset Record ID: {{record.id}}\n- Topic: {{record.topic}}\n- Question Asked: {{record.question}}\n- Candidate Answer: {{student_answer}}\n- Reference Ideal Answer: {{record.ideal_answer}}\n- Evaluation Criteria: {{record.evaluation_criteria}}\n- Expected Key Concepts: {{record.key_concepts}}\n- Suggested Follow-Up: {{record.follow_up_question}}\n- Optional RAG Context: {{rag_context}}\n\nINSTRUCTION:\nEvaluate the candidate's answer strictly against the Evaluation Criteria and Expected Key Concepts across accuracy_score (40%), concept_understanding_score (30%), completeness_score (20%), and communication_score (10%). Do NOT reward long answers simply for being long—penalize fluff, repetition, or off-topic content. Identify correct_concepts, incorrect_concepts, strengths, weaknesses, missing_concepts, and actionable learning_recommendations. Provide a constructive_explanation, an improved_answer, a single follow_up_question, and a difficulty_recommendation. Output valid JSON matching the Turn Evaluation schema.",
+    "generate_final_report": "FINAL REPORT CONTEXT:\n- Domain: {{domain}}\n- Starting Difficulty: {{starting_difficulty}}\n- Final Difficulty: {{final_difficulty}}\n- Completed Turn Evaluations: {{turn_evaluations_json}}\n\nINSTRUCTION:\nAggregate the candidate's turn-by-turn evaluations into a comprehensive Final Interview Performance Report. Compute average scores, determine readiness_level, trace difficulty_progression, summarize top_strengths and priority_improvement_areas, separate concepts_mastered from concepts_to_review, and provide a concrete study_action_plan. Output valid JSON matching the Final Report schema."
+  },
+  "gemini_response_schemas": {
+    "turn_evaluation": {
+      "type": "OBJECT",
+      "required": [
+        "question",
+        "student_answer",
+        "accuracy_score",
+        "concept_understanding_score",
+        "completeness_score",
+        "communication_score",
+        "correct_concepts",
+        "incorrect_concepts",
+        "strengths",
+        "weaknesses",
+        "missing_concepts",
+        "learning_recommendations",
+        "constructive_explanation",
+        "improved_answer",
+        "follow_up_question",
+        "difficulty_recommendation"
+      ],
+      "properties": {
+        "question": { "type": "STRING" },
+        "student_answer": { "type": "STRING" },
+        "accuracy_score": { "type": "INTEGER" },
+        "concept_understanding_score": { "type": "INTEGER" },
+        "completeness_score": { "type": "INTEGER" },
+        "communication_score": { "type": "INTEGER" },
+        "correct_concepts": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "incorrect_concepts": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "strengths": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "weaknesses": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "missing_concepts": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "learning_recommendations": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "constructive_explanation": { "type": "STRING" },
+        "improved_answer": { "type": "STRING" },
+        "follow_up_question": { "type": "STRING" },
+        "difficulty_recommendation": {
+          "type": "OBJECT",
+          "required": ["current_difficulty", "next_difficulty", "action", "reason"],
+          "properties": {
+            "current_difficulty": {
+              "type": "STRING",
+              "enum": ["Beginner", "Intermediate", "Advanced"]
+            },
+            "next_difficulty": {
+              "type": "STRING",
+              "enum": ["Beginner", "Intermediate", "Advanced"]
+            },
+            "action": {
+              "type": "STRING",
+              "enum": ["increase", "maintain", "decrease"]
+            },
+            "reason": { "type": "STRING" }
+          }
+        }
+      }
+    },
+    "final_report": {
+      "type": "OBJECT",
+      "required": [
+        "domain",
+        "starting_difficulty",
+        "final_difficulty",
+        "questions_completed",
+        "overall_score",
+        "accuracy_score",
+        "concept_understanding_score",
+        "completeness_score",
+        "communication_score",
+        "readiness_level",
+        "difficulty_progression",
+        "top_strengths",
+        "priority_improvement_areas",
+        "concepts_mastered",
+        "concepts_to_review",
+        "study_action_plan",
+        "summary_feedback"
+      ],
+      "properties": {
+        "domain": { "type": "STRING" },
+        "starting_difficulty": { "type": "STRING", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "final_difficulty": { "type": "STRING", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "questions_completed": { "type": "INTEGER" },
+        "overall_score": { "type": "INTEGER" },
+        "accuracy_score": { "type": "INTEGER" },
+        "concept_understanding_score": { "type": "INTEGER" },
+        "completeness_score": { "type": "INTEGER" },
+        "communication_score": { "type": "INTEGER" },
+        "readiness_level": {
+          "type": "STRING",
+          "enum": ["Needs Foundation", "Developing", "Interview Ready", "Strong Hire"]
+        },
+        "difficulty_progression": {
+          "type": "ARRAY",
+          "items": { "type": "STRING", "enum": ["Beginner", "Intermediate", "Advanced"] }
+        },
+        "top_strengths": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "priority_improvement_areas": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "concepts_mastered": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "concepts_to_review": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "study_action_plan": { "type": "ARRAY", "items": { "type": "STRING" } },
+        "summary_feedback": { "type": "STRING" }
+      }
+    }
+  },
+  "sample_outputs": {
+    "sample_evaluation_output": {
+      "question": "What are the key differences between lists, tuples, and sets in Python, and when would you choose each in practice?",
+      "student_answer": "Lists use square brackets and can be changed after creation, while tuples use parentheses and cannot be changed. Sets remove duplicates automatically and are ordered by insertion just like lists.",
+      "accuracy_score": 64,
+      "concept_understanding_score": 58,
+      "completeness_score": 50,
+      "communication_score": 72,
+      "correct_concepts": [
+        "mutability of lists vs immutability of tuples",
+        "uniqueness property of sets"
+      ],
+      "incorrect_concepts": [
+        "Claimed sets preserve insertion order like lists; Python sets are unordered hash-table collections."
+      ],
+      "strengths": [
+        "Correctly contrasted list mutability against tuple immutability.",
+        "Recognized duplicate elimination as a defining trait of sets.",
+        "Presented the comparison concisely and clearly."
+      ],
+      "weaknesses": [
+        "Misstated set ordering semantics by confusing sets with dictionaries/lists.",
+        "Did not explain hashability, O(1) vs O(n) lookup complexity, or practical selection criteria."
+      ],
+      "missing_concepts": [
+        "hashability",
+        "time complexity",
+        "memory efficiency"
+      ],
+      "learning_recommendations": [
+        "Review Python hashability rules and why mutable types like lists are unhashable.",
+        "Compare O(1) average hash-table lookup complexity in sets vs O(n) linear scan in lists."
+      ],
+      "constructive_explanation": "You nailed the core mutability distinction between lists and tuples, and the uniqueness property of sets. However, unlike Python 3.7+ dictionaries or lists, Python sets do not preserve insertion order because they are unordered hash tables. In interviews, interviewers also look for *why* these differences matter: tuples can serve as dictionary keys when their elements are immutable (hashability) and use slightly less memory, while sets give O(1) average membership checks (`x in my_set`) compared to O(n) scans on lists or tuples.",
+      "improved_answer": "In Python, lists, tuples, and sets differ primarily in mutability, ordering, uniqueness, and lookup performance. A list is an ordered, mutable sequence best suited for homogeneous collections that need appending, sorting, or indexing. A tuple is an ordered, immutable sequence; because its size is fixed, it has slightly lower memory overhead and is hashable when all its elements are immutable, making it ideal for fixed records or dictionary keys. A set is an unordered collection of unique, hashable elements backed by a hash table, providing O(1) average-time membership testing and fast set operations like intersections—making it ideal for deduplication and fast lookups.",
+      "follow_up_question": "If you have a tuple that contains a list as one of its elements, can you use that tuple as a dictionary key? Why or why not?",
+      "difficulty_recommendation": {
+        "current_difficulty": "Beginner",
+        "next_difficulty": "Beginner",
+        "action": "maintain",
+        "reason": "Weighted score is 64/100 with one factual misconception about set ordering; reinforce foundational data structure semantics before advancing to Intermediate."
+      }
+    },
+    "sample_final_report": {
+      "domain": "Python",
+      "starting_difficulty": "Beginner",
+      "final_difficulty": "Intermediate",
+      "questions_completed": 3,
+      "overall_score": 78,
+      "accuracy_score": 79,
+      "concept_understanding_score": 76,
+      "completeness_score": 75,
+      "communication_score": 80,
+      "readiness_level": "Interview Ready",
+      "difficulty_progression": ["Beginner", "Intermediate", "Intermediate"],
+      "top_strengths": [
+        "Clear, concise explanations with accurate baseline syntax and semantics",
+        "Strong grasp of lazy evaluation with generators and the None sentinel pattern"
+      ],
+      "priority_improvement_areas": [
+        "Explicitly connect data structure internals (hash tables, memory blocks) to Big-O complexity",
+        "Verify ordering guarantees across Python collection types"
+      ],
+      "concepts_mastered": [
+        "mutability vs immutability",
+        "mutable default argument pitfall",
+        "yield and lazy evaluation"
+      ],
+      "concepts_to_review": [
+        "hashability rules for nested containers",
+        "set ordering vs dict ordering",
+        "time complexity of membership tests"
+      ],
+      "study_action_plan": [
+        "Review Python hashability rules and why mutable containers cannot be hashed.",
+        "Practice articulating O(1) vs O(n) lookup trade-offs with concrete dataset sizes.",
+        "Attempt an Intermediate session focusing on decorators (`functools.wraps`) and context managers."
+      ],
+      "summary_feedback": "Solid performance overall. You progressed from Beginner to Intermediate questions and demonstrated strong practical intuition on functions and generators. Tightening precision around hash-table internals and time complexity will move your answers into the Strong Hire band."
+    }
+  }
+}

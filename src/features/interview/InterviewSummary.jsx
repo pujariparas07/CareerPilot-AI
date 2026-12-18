@@ -1,16 +1,21 @@
 import { useState } from 'react';
 import {
+  ArrowDownRight,
+  ArrowUpRight,
   Award,
+  BookOpen,
   BrainCircuit,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   History,
+  Layers,
   MessageSquare,
   RotateCcw,
   SlidersHorizontal,
   Target,
+  TrendingUp,
 } from 'lucide-react';
 import { Badge, Button, Card, CardBody, CardHeader, Progress, StatCard } from '@/components/ui';
 import { ScoreRing } from '@/components/charts';
@@ -24,7 +29,18 @@ function formatDuration(seconds = 0) {
   return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
 }
 
-export function InterviewSummary({ session, onPracticeAgain, onNewSetup, onViewHistory }) {
+function DeltaPill({ delta }) {
+  if (delta === null || delta === undefined) return null;
+  if (delta === 0) return <Badge tone="neutral">0 vs prev</Badge>;
+  const positive = delta > 0;
+  return (
+    <Badge tone={positive ? 'success' : 'danger'} icon={positive ? ArrowUpRight : ArrowDownRight}>
+      {positive ? `+${delta}` : delta} vs prev
+    </Badge>
+  );
+}
+
+export function InterviewSummary({ session, previousSession = null, onPracticeAgain, onNewSetup, onViewHistory }) {
   const [expandedId, setExpandedId] = useState(session?.items?.find((i) => !i.skipped)?.questionId || null);
 
   if (!session) return null;
@@ -39,6 +55,40 @@ export function InterviewSummary({ session, onPracticeAgain, onNewSetup, onViewH
       )
     : 0;
   const techScore = scores.technicalKnowledge ?? scores.confidence ?? 0;
+  const completenessScore = scores.completeness ?? techScore;
+
+  const masteredConcepts = session.aiReport?.concepts_mastered?.length
+    ? session.aiReport.concepts_mastered
+    : Array.from(
+        new Set(answeredItems.flatMap((it) => it.evaluation?.matchedConcepts || [])),
+      ).slice(0, 8);
+
+  const reviewConcepts = session.aiReport?.concepts_to_review?.length
+    ? session.aiReport.concepts_to_review
+    : Array.from(
+        new Set(
+          answeredItems.flatMap((it) => [
+            ...(it.evaluation?.incorrectConcepts || []),
+            ...(it.evaluation?.missingConcepts || []),
+          ]),
+        ),
+      ).slice(0, 8);
+
+  const learningRecommendations = session.aiReport?.learning_recommendations?.length
+    ? session.aiReport.learning_recommendations
+    : Array.from(
+        new Set(answeredItems.flatMap((it) => it.evaluation?.learningRecommendations || [])),
+      ).slice(0, 6);
+
+  const difficultyProgression =
+    session.aiReport?.difficulty_progression ||
+    session.difficultyProgression ||
+    answeredItems.map((it) => it.difficultyLabel || it.difficulty || difficulty);
+
+  const prevOverallDelta =
+    previousSession && previousSession.scores?.overall !== undefined
+      ? scores.overall - previousSession.scores.overall
+      : null;
 
   return (
     <div className="space-y-6 animate-fade-up">
@@ -88,22 +138,30 @@ export function InterviewSummary({ session, onPracticeAgain, onNewSetup, onViewH
         </CardBody>
       </Card>
 
-      {/* Individual Performance Metrics */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Overall interview score" value={scores.overall} suffix="/100" icon={Award}>
-          <Badge tone={scoreTone(scores.overall)}>{scoreLabel(scores.overall)}</Badge>
+      {/* Individual Performance Metrics (4 Weighted Dimensions + Overall) */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatCard label="Overall score" value={scores.overall} suffix="/100" icon={Award}>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge tone={scoreTone(scores.overall)}>{scoreLabel(scores.overall)}</Badge>
+            <DeltaPill delta={prevOverallDelta} />
+          </div>
         </StatCard>
-        <StatCard label="Accuracy" value={scores.accuracy} suffix="%" icon={Target}>
+        <StatCard label="Accuracy (40%)" value={scores.accuracy} suffix="%" icon={Target}>
           <div className="w-20">
             <Progress value={scores.accuracy} tone={scoreTone(scores.accuracy)} size="md" />
           </div>
         </StatCard>
-        <StatCard label="Technical knowledge" value={techScore} suffix="%" icon={BrainCircuit}>
+        <StatCard label="Concepts (30%)" value={techScore} suffix="%" icon={BrainCircuit}>
           <div className="w-20">
             <Progress value={techScore} tone={scoreTone(techScore)} size="md" />
           </div>
         </StatCard>
-        <StatCard label="Communication" value={scores.communication} suffix="%" icon={MessageSquare}>
+        <StatCard label="Completeness (20%)" value={completenessScore} suffix="%" icon={Layers}>
+          <div className="w-20">
+            <Progress value={completenessScore} tone={scoreTone(completenessScore)} size="md" />
+          </div>
+        </StatCard>
+        <StatCard label="Clarity (10%)" value={scores.communication} suffix="%" icon={MessageSquare}>
           <div className="w-20">
             <Progress value={scores.communication} tone={scoreTone(scores.communication)} size="md" />
           </div>
@@ -135,19 +193,136 @@ export function InterviewSummary({ session, onPracticeAgain, onNewSetup, onViewH
           </div>
           <div className="flex items-center gap-3">
             <span className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-surface-2 text-teal">
-              <Award size={17} />
+              <TrendingUp size={17} />
             </span>
             <div>
-              <div className="text-xs text-muted">Strongest area</div>
+              <div className="text-xs text-muted">Difficulty progression</div>
               <div className="text-sm font-semibold text-fg">
-                {scores.accuracy >= techScore && scores.accuracy >= scores.communication
-                  ? 'Accuracy'
-                  : techScore >= scores.communication
-                    ? 'Technical Knowledge'
-                    : 'Communication'}
+                {difficultyProgression.length ? difficultyProgression.join(' → ') : difficulty}
               </div>
             </div>
           </div>
+        </CardBody>
+      </Card>
+
+      {/* Previous Session Comparison */}
+      {previousSession && (
+        <Card>
+          <CardHeader
+            title="Previous interview comparison"
+            description={`Compared against ${previousSession.title} (${previousSession.scores?.overall ?? 0}/100)`}
+            icon={TrendingUp}
+            action={<DeltaPill delta={prevOverallDelta} />}
+          />
+          <CardBody className="grid gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Accuracy', cur: scores.accuracy, prev: previousSession.scores?.accuracy ?? 0 },
+              {
+                label: 'Concept Understanding',
+                cur: techScore,
+                prev: previousSession.scores?.technicalKnowledge ?? previousSession.scores?.confidence ?? 0,
+              },
+              {
+                label: 'Completeness',
+                cur: completenessScore,
+                prev: previousSession.scores?.completeness ?? previousSession.scores?.technicalKnowledge ?? 0,
+              },
+              { label: 'Communication', cur: scores.communication, prev: previousSession.scores?.communication ?? 0 },
+            ].map((m) => {
+              const d = m.cur - m.prev;
+              return (
+                <div key={m.label} className="rounded-xl border border-line bg-surface-2/40 p-3 text-xs">
+                  <div className="text-muted">{m.label}</div>
+                  <div className="mt-1 flex items-center justify-between">
+                    <span className="font-display text-base font-semibold tabular-nums text-fg">{m.cur}%</span>
+                    <span className={cn('font-semibold tabular-nums', d >= 0 ? 'text-success' : 'text-danger')}>
+                      {d >= 0 ? `+${d}%` : `${d}%`}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-subtle">Previous: {m.prev}%</div>
+                </div>
+              );
+            })}
+          </CardBody>
+        </Card>
+      )}
+
+      {/* Final AI Performance Report & Recommendations */}
+      <Card>
+        <CardHeader
+          title="Final Interview Performance Report"
+          description={
+            session.aiReport?.summary_feedback ||
+            'Synthesized concept mastery, areas to review, and targeted learning recommendations.'
+          }
+          icon={BrainCircuit}
+          action={
+            session.aiReport?.readiness_level ? (
+              <Badge tone="brand">{session.aiReport.readiness_level}</Badge>
+            ) : null
+          }
+        />
+        <CardBody className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2 rounded-xl border border-line bg-surface-2/40 p-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-success">Strongest concepts</div>
+            <div className="flex flex-wrap gap-1.5">
+              {masteredConcepts.length ? (
+                masteredConcepts.map((c, idx) => (
+                  <Badge key={idx} tone="success">
+                    ✓ {c}
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-xs text-muted">Complete more questions to identify mastered concepts.</span>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2 rounded-xl border border-line bg-surface-2/40 p-4">
+            <div className="text-xs font-semibold uppercase tracking-wider text-warning">Weakest concepts to review</div>
+            <div className="flex flex-wrap gap-1.5">
+              {reviewConcepts.length ? (
+                reviewConcepts.map((c, idx) => (
+                  <Badge key={idx} tone="warning">
+                    {c}
+                  </Badge>
+                ))
+              ) : (
+                <span className="text-xs text-muted">Strong coverage across tested concepts.</span>
+              )}
+            </div>
+          </div>
+
+          {learningRecommendations.length > 0 && (
+            <div className="space-y-2 rounded-xl border border-line bg-info-soft/25 p-4">
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-info">
+                <BookOpen size={13} />
+                Learning recommendations
+              </div>
+              <ul className="space-y-1.5 text-xs leading-relaxed text-fg">
+                {learningRecommendations.map((step, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-info" />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {session.aiReport?.study_action_plan?.length > 0 && (
+            <div className="space-y-2 rounded-xl border border-line bg-surface-2/40 p-4">
+              <div className="text-xs font-semibold uppercase tracking-wider text-fg">Study action plan</div>
+              <ul className="space-y-1.5 text-xs leading-relaxed text-muted">
+                {session.aiReport.study_action_plan.map((step, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </CardBody>
       </Card>
 

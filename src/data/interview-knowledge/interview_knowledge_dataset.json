@@ -1,0 +1,1059 @@
+{
+  "dataset_name": "CareerPilot AI Interview Knowledge Dataset",
+  "version": "1.0.0",
+  "description": "Structured 50-question interview knowledge base spanning Python, Java, Artificial Intelligence and Machine Learning, Web Development, and Human Resources (HR) for the CareerPilot AI Interview Coach.",
+  "total_questions": 50,
+  "domains": [
+    "Python",
+    "Java",
+    "Artificial Intelligence and Machine Learning",
+    "Web Development",
+    "Human Resources (HR)"
+  ],
+  "questions": [
+    {
+      "id": "py-01",
+      "domain": "Python",
+      "topic": "Built-in Data Structures",
+      "difficulty": "Beginner",
+      "question": "What are the key differences between lists, tuples, and sets in Python, and when would you choose each in practice?",
+      "ideal_answer": "Lists, tuples, and sets serve different structural and performance needs in Python. A list is an ordered, mutable sequence ideal for homogeneous collections that grow, shrink, or require indexing and sorting. A tuple is an ordered, immutable sequence; because its size is fixed at creation, Python allocates a single memory block, making tuples slightly more memory-efficient and hashable (when all elements are immutable), so they can act as dictionary keys or represent fixed heterogeneous records like coordinates. A set is an unordered collection of unique, hashable elements backed by a hash table, providing O(1) average-time membership testing and fast mathematical operations such as union, intersection, and difference.",
+      "evaluation_criteria": [
+        "Accurately contrasts mutability of lists/sets against immutability of tuples",
+        "Mentions hashability requirement for sets and tuple dictionary keys",
+        "Explains O(1) average membership lookup for sets vs O(n) for lists/tuples",
+        "Provides concrete, practical use cases for each data structure"
+      ],
+      "key_concepts": [
+        "mutability",
+        "immutability",
+        "hashability",
+        "time complexity",
+        "memory efficiency"
+      ],
+      "follow_up_question": "If you have a tuple that contains a list as one of its elements, can you use that tuple as a dictionary key? Why or why not?"
+    },
+    {
+      "id": "py-02",
+      "domain": "Python",
+      "topic": "Functions and Mutable Defaults",
+      "difficulty": "Beginner",
+      "question": "Why is using a mutable object like a list or dictionary as a default function argument in Python considered a bug-prone anti-pattern, and how do you fix it?",
+      "ideal_answer": "In Python, default argument expressions are evaluated only once when the function is defined (at `def` execution time), not each time the function is called. If a mutable object such as `[]` or `{}` is used as a default value, every call that omits that argument shares and mutates the exact same object across invocations, causing state to leak between calls. The standard idiomatic fix is to use `None` as the default value and initialize a fresh mutable object inside the function body with `if items is None: items = []`. Combined with `*args` and `**kwargs` for flexible signatures, this keeps function calls isolated and predictable.",
+      "evaluation_criteria": [
+        "Explains that default arguments are evaluated once at function definition time",
+        "Describes the shared-state mutation bug across subsequent calls",
+        "Demonstrates the `None` sentinel pattern to fix the issue"
+      ],
+      "key_concepts": [
+        "function definition time",
+        "mutable default argument",
+        "shared state",
+        "None sentinel"
+      ],
+      "follow_up_question": "How does `dataclasses.field(default_factory=list)` solve the same problem for class attributes?"
+    },
+    {
+      "id": "py-03",
+      "domain": "Python",
+      "topic": "Identity, Equality, and Copying",
+      "difficulty": "Beginner",
+      "question": "Explain the difference between `is` and `==` in Python, as well as the difference between a shallow copy and a deep copy.",
+      "ideal_answer": "The `==` operator checks value equality by invoking an object's `__eq__` method to determine whether two objects hold equivalent data. The `is` operator checks object identity—whether two variables point to the exact same object in memory (equivalent to `id(a) == id(b)`), which is why `is` should be used for singletons like `None` and avoided for comparing strings or numbers. Similarly, a shallow copy (`copy.copy()` or `list.copy()`) creates a new outer container but still references the same nested objects inside it, whereas a deep copy (`copy.deepcopy()`) recursively duplicates the outer container and all nested objects so mutations to nested structures do not affect the original.",
+      "evaluation_criteria": [
+        "Distinguishes value equality (`==`) from memory identity (`is`)",
+        "Notes that `is None` is idiomatic while `is` for numbers/strings is unreliable due to interning",
+        "Clearly differentiates shallow copy reference sharing from deep copy recursive duplication"
+      ],
+      "key_concepts": [
+        "value equality",
+        "object identity",
+        "__eq__",
+        "shallow copy",
+        "deep copy"
+      ],
+      "follow_up_question": "Why might `a = 256; b = 256; a is b` evaluate to True while `a = 1000; b = 1000; a is b` can evaluate to False?"
+    },
+    {
+      "id": "py-04",
+      "domain": "Python",
+      "topic": "Iterators and Generators",
+      "difficulty": "Intermediate",
+      "question": "How do generators work in Python, and when would you prefer a generator over returning a full list?",
+      "ideal_answer": "A generator is a special kind of iterator defined using a function with `yield` (or a generator expression `(x for x in ...)`). Instead of computing and storing all results in memory at once, a generator pauses execution at each `yield`, preserving its local stack frame and state, and resumes when `next()` is called. This lazy evaluation makes generators ideal for streaming large files, processing infinite sequences, or building multi-stage data pipelines where O(1) memory overhead is critical. Unlike lists, generators are single-pass and cannot be indexed or reused without recreating them.",
+      "evaluation_criteria": [
+        "Explains lazy evaluation and state preservation across `yield` calls",
+        "Contrasts O(1) memory footprint of generators against O(n) memory of lists",
+        "Identifies trade-offs such as single-pass consumption and lack of random indexing"
+      ],
+      "key_concepts": [
+        "yield",
+        "lazy evaluation",
+        "iterator protocol",
+        "memory footprint",
+        "generator expression"
+      ],
+      "follow_up_question": "What does `yield from` do, and how can `itertools.islice` help when working with generators?"
+    },
+    {
+      "id": "py-05",
+      "domain": "Python",
+      "topic": "Decorators and Closures",
+      "difficulty": "Intermediate",
+      "question": "How does a Python decorator work under the hood, and why is `functools.wraps` important when writing one?",
+      "ideal_answer": "A decorator is a callable that takes a function (or class) as an argument and returns a replacement callable, typically using a closure to wrap behavior before and after the original function executes—such as logging, caching, authentication, or timing. The `@decorator` syntax is syntactic sugar for `func = decorator(func)`. Without `@functools.wraps(func)` on the inner wrapper function, the decorated function loses its original `__name__`, `__doc__`, and `__wrapped__` metadata, which breaks debugging, stack traces, introspection tools, and frameworks like FastAPI or pytest.",
+      "evaluation_criteria": [
+        "Explains higher-order functions, closures, and `@` syntactic sugar",
+        "Describes how `functools.wraps` preserves function metadata (`__name__`, `__doc__`, signature)",
+        "Gives a realistic production use case such as retry logic, caching, or auth checks"
+      ],
+      "key_concepts": [
+        "closure",
+        "higher-order function",
+        "syntactic sugar",
+        "functools.wraps",
+        "introspection"
+      ],
+      "follow_up_question": "How would you implement a parameterized decorator, such as `@retry(max_attempts=3)`?"
+    },
+    {
+      "id": "py-06",
+      "domain": "Python",
+      "topic": "Context Managers",
+      "difficulty": "Intermediate",
+      "question": "What problem do context managers solve in Python, and how can you implement a custom context manager?",
+      "ideal_answer": "Context managers guarantee deterministic setup and teardown of resources—such as file handles, database connections, locks, or temporary state—even if an exception occurs inside the `with` block. You can implement one in two main ways: by defining a class with `__enter__` (which acquires the resource and returns the bound target) and `__exit__(self, exc_type, exc_val, exc_tb)` (which releases the resource and optionally suppresses exceptions by returning `True`), or more concisely by decorating a generator function with `@contextlib.contextmanager` where code before `yield` is setup and code inside a `try...finally` after `yield` is teardown.",
+      "evaluation_criteria": [
+        "Explains deterministic resource cleanup even when exceptions are raised",
+        "Describes the `__enter__` and `__exit__` protocol and exception arguments",
+        "Demonstrates `@contextlib.contextmanager` with `try/finally` as a concise alternative"
+      ],
+      "key_concepts": [
+        "with statement",
+        "__enter__ and __exit__",
+        "contextlib",
+        "resource management",
+        "exception safety"
+      ],
+      "follow_up_question": "What happens if `__exit__` returns `True` versus `False` or `None` when an exception is raised inside the `with` block?"
+    },
+    {
+      "id": "py-07",
+      "domain": "Python",
+      "topic": "Object-Oriented Programming and MRO",
+      "difficulty": "Intermediate",
+      "question": "How does Python resolve method calls in multiple inheritance using MRO, and how does `super()` work with it?",
+      "ideal_answer": "Python uses the C3 linearization algorithm to compute the Method Resolution Order (MRO) for a class, which is inspectable via `ClassName.__mro__` or `ClassName.mro()`. C3 linearization guarantees a consistent, monotonic ordering that respects both local inheritance order (left-to-right base classes) and parent-before-child hierarchy, preventing the diamond problem from calling a shared ancestor twice. Crucially, `super()` does not simply call the direct parent class; it delegates to the next class in the current instance's MRO, which allows cooperative multiple inheritance when every class in the hierarchy consistently uses `super()`.",
+      "evaluation_criteria": [
+        "Identifies C3 linearization and the `__mro__` attribute",
+        "Explains how `super()` follows the next class in the MRO rather than just the static parent",
+        "Addresses the diamond problem and cooperative multiple inheritance"
+      ],
+      "key_concepts": [
+        "Method Resolution Order",
+        "C3 linearization",
+        "super()",
+        "diamond problem",
+        "multiple inheritance"
+      ],
+      "follow_up_question": "Why can mixing `super()` calls with explicit `ParentClass.__init__(self)` calls break cooperative multiple inheritance?"
+    },
+    {
+      "id": "py-08",
+      "domain": "Python",
+      "topic": "Concurrency and the GIL",
+      "difficulty": "Advanced",
+      "question": "What is Python's Global Interpreter Lock (GIL), and how do you choose between `threading`, `multiprocessing`, and `asyncio`?",
+      "ideal_answer": "The GIL is a mutex in CPython that allows only one thread to execute Python bytecode at a time within a single process, protecting CPython's memory management (such as reference counting) from race conditions. Because of the GIL, `threading` does not speed up CPU-bound Python code, though threads do release the GIL during blocking I/O or C-extension calls (like NumPy). For I/O-bound workloads with high concurrency (thousands of network calls), `asyncio` is usually preferred for its low memory overhead and single-threaded cooperative multitasking, while `threading` works well for blocking I/O libraries. For CPU-bound workloads, `multiprocessing` (or `ProcessPoolExecutor`) bypasses the GIL by spawning separate OS processes with independent Python interpreters.",
+      "evaluation_criteria": [
+        "Accurately defines the GIL as a CPython bytecode execution lock",
+        "Distinguishes I/O-bound vs CPU-bound performance characteristics",
+        "Maps `asyncio`, `threading`, and `multiprocessing` to appropriate workload types"
+      ],
+      "key_concepts": [
+        "Global Interpreter Lock",
+        "CPython",
+        "CPU-bound vs I/O-bound",
+        "asyncio",
+        "multiprocessing"
+      ],
+      "follow_up_question": "What is the overhead of `multiprocessing` compared to `threading`, and how does inter-process communication affect performance?"
+    },
+    {
+      "id": "py-09",
+      "domain": "Python",
+      "topic": "Memory Management and Optimization",
+      "difficulty": "Advanced",
+      "question": "How does Python's garbage collector handle memory management, and how can `__slots__` reduce memory usage in large object collections?",
+      "ideal_answer": "CPython's primary memory management mechanism is reference counting: every object tracks how many references point to it, and its memory is freed immediately when the count drops to zero. However, reference counting alone cannot reclaim reference cycles (e.g., two objects referencing each other), so Python also runs a generational cyclic garbage collector across three generations (0, 1, 2) to detect and collect unreachable cycles. Separately, each standard Python class instance stores its attributes in a per-instance `__dict__`, which consumes significant memory. Defining `__slots__` on a class replaces the per-instance `__dict__` with a fixed-size C-struct-like layout, substantially reducing memory footprint and speeding up attribute access when instantiating millions of objects.",
+      "evaluation_criteria": [
+        "Explains reference counting as primary mechanism and immediate deallocation",
+        "Explains generational cyclic garbage collection for reference cycles",
+        "Describes how `__slots__` eliminates `__dict__` overhead and its trade-offs (no dynamic attributes)"
+      ],
+      "key_concepts": [
+        "reference counting",
+        "cyclic garbage collector",
+        "generations",
+        "__slots__",
+        "__dict__"
+      ],
+      "follow_up_question": "What happens if a subclass inherits from a class that defines `__slots__` without defining `__slots__` itself?"
+    },
+    {
+      "id": "py-10",
+      "domain": "Python",
+      "topic": "Descriptors and Metaclasses",
+      "difficulty": "Advanced",
+      "question": "What is the Python descriptor protocol, and when would you use `__init_subclass__` instead of a custom metaclass?",
+      "ideal_answer": "A descriptor is any object that implements at least one of `__get__`, `__set__`, or `__delete__`. Descriptors power core Python features like `@property`, `@classmethod`, `@staticmethod`, and ORM fields (e.g., Django/SQLAlchemy) by intercepting attribute access on a class instance; data descriptors (defining `__set__` or `__delete__`) take precedence over the instance's `__dict__`. A metaclass (`type` subclass) controls class creation itself, which is powerful for frameworks but adds complexity and metaclass conflicts when combining multiple base classes. For most class-customization tasks—such as validating subclass attributes or registering plugins—`__init_subclass__` (introduced in Python 3.6) provides a much simpler, conflict-free hook without needing a custom metaclass.",
+      "evaluation_criteria": [
+        "Defines the descriptor protocol (`__get__`, `__set__`, `__delete__`) and gives real examples",
+        "Distinguishes data vs non-data descriptors in attribute lookup precedence",
+        "Explains why `__init_subclass__` is usually preferred over metaclasses for subclass hooks"
+      ],
+      "key_concepts": [
+        "descriptor protocol",
+        "data descriptor",
+        "metaclass",
+        "__init_subclass__",
+        "attribute lookup"
+      ],
+      "follow_up_question": "In Python's attribute lookup order for `obj.attr`, where do data descriptors rank relative to `obj.__dict__` and non-data descriptors?"
+    },
+    {
+      "id": "java-01",
+      "domain": "Java",
+      "topic": "JVM Architecture",
+      "difficulty": "Beginner",
+      "question": "Explain the difference between JDK, JRE, and JVM, and how Java achieves platform independence.",
+      "ideal_answer": "The JVM (Java Virtual Machine) is the runtime engine that executes Java bytecode and handles memory management, garbage collection, and JIT compilation. The JRE (Java Runtime Environment) bundles the JVM with the core Java class libraries needed to run Java applications. The JDK (Java Development Kit) is a superset of the JRE that adds development tools such as the `javac` compiler, debugger (`jdb`), and packaging utilities (`jar`). Java achieves 'write once, run anywhere' platform independence because `javac` compiles `.java` source files into platform-neutral `.class` bytecode, which any OS-specific JVM can then interpret or JIT-compile into native machine instructions.",
+      "evaluation_criteria": [
+        "Clearly defines JDK, JRE, and JVM and their containment relationship",
+        "Explains `.java` to `.class` bytecode compilation via `javac`",
+        "Describes how OS-specific JVMs execute shared bytecode"
+      ],
+      "key_concepts": [
+        "JDK",
+        "JRE",
+        "JVM",
+        "bytecode",
+        "JIT compilation"
+      ],
+      "follow_up_question": "What role does the Just-In-Time (JIT) compiler play inside the JVM during application execution?"
+    },
+    {
+      "id": "java-02",
+      "domain": "Java",
+      "topic": "Strings and Immutability",
+      "difficulty": "Beginner",
+      "question": "Why is `String` immutable in Java, and when should you use `StringBuilder` or `StringBuffer` instead?",
+      "ideal_answer": "`String` is immutable in Java for security, thread safety, caching, and memory optimization. Because strings cannot change after creation, the JVM can safely intern string literals in the String Pool to share memory, cache a string's `hashCode()` for fast `HashMap` lookups, and pass strings safely across threads or sensitive APIs (like file paths and database URLs) without defensive copying. However, concatenating strings in a loop with `+` creates many temporary `String` objects, causing O(n^2) copying overhead. In those cases, `StringBuilder` provides a mutable character buffer for fast, single-threaded concatenation, while `StringBuffer` offers the same API with `synchronized` methods for legacy thread-safe use.",
+      "evaluation_criteria": [
+        "Lists valid reasons for String immutability (String Pool, security, hash caching, thread safety)",
+        "Explains performance pitfall of repeated `+` concatenation in loops",
+        "Differentiates `StringBuilder` (non-synchronized, faster) from `StringBuffer` (synchronized)"
+      ],
+      "key_concepts": [
+        "immutability",
+        "String Pool",
+        "StringBuilder",
+        "StringBuffer",
+        "hashCode caching"
+      ],
+      "follow_up_question": "What is the difference between creating a string with `String s = \"hello\"` versus `String s = new String(\"hello\")`?"
+    },
+    {
+      "id": "java-03",
+      "domain": "Java",
+      "topic": "Object-Oriented Design",
+      "difficulty": "Beginner",
+      "question": "What are the differences between an `abstract class` and an `interface` in modern Java (Java 8+), and how do you decide which to use?",
+      "ideal_answer": "An `abstract class` represents an 'is-a' relationship for closely related classes that share common state (instance fields), constructors, and partial implementation, and a class can extend only one abstract class. An `interface` defines a behavioral contract ('can-do') that unrelated classes can implement, and a class can implement multiple interfaces. Since Java 8 and 9, interfaces can also include `default`, `static`, and `private` helper methods, though they still cannot hold mutable instance state or constructors. Use an interface to decouple APIs and enable multiple-type polymorphism; use an abstract class when subclasses need shared non-final fields, protected helpers, or constructor logic.",
+      "evaluation_criteria": [
+        "Contrasts single class inheritance vs multiple interface implementation",
+        "Notes state/constructors in abstract classes vs stateless contracts in interfaces",
+        "Acknowledges Java 8+ `default` and `static` methods in interfaces"
+      ],
+      "key_concepts": [
+        "abstract class",
+        "interface",
+        "default methods",
+        "single inheritance",
+        "polymorphism"
+      ],
+      "follow_up_question": "How does Java resolve a conflict if a class implements two interfaces that both define a `default` method with the exact same signature?"
+    },
+    {
+      "id": "java-04",
+      "domain": "Java",
+      "topic": "Collections and Hashing",
+      "difficulty": "Intermediate",
+      "question": "How does `HashMap` work internally in Java, and why must you override both `equals()` and `hashCode()` together?",
+      "ideal_answer": "`HashMap` stores key-value pairs in an array of buckets (nodes). When `put(key, value)` is called, it computes `key.hashCode()`, applies a supplemental hash spread, and maps it to a bucket index. If multiple keys land in the same bucket (a hash collision), they are stored in a linked list—or converted to a balanced red-black tree in Java 8+ once a bucket exceeds the treeify threshold (8 nodes) and table capacity is at least 64, improving worst-case lookup from O(n) to O(log n). The `equals()` and `hashCode()` contract states that two objects equal by `equals()` must return the same `hashCode()`. If you override `equals()` without `hashCode()`, equal keys may map to different buckets, making `HashMap` lookups fail.",
+      "evaluation_criteria": [
+        "Explains bucket array indexing, hashing, and collision handling",
+        "Mentions Java 8+ linked-list-to-red-black-tree conversion on high collisions",
+        "Clearly states the `equals()`/`hashCode()` contract and what breaks if one is omitted"
+      ],
+      "key_concepts": [
+        "HashMap",
+        "hash collision",
+        "red-black tree",
+        "equals and hashCode contract",
+        "load factor"
+      ],
+      "follow_up_question": "Why is it dangerous to use a mutable object as a key in a `HashMap` and then mutate one of its fields used in `hashCode()`?"
+    },
+    {
+      "id": "java-05",
+      "domain": "Java",
+      "topic": "Exception Handling",
+      "difficulty": "Intermediate",
+      "question": "What is the difference between checked and unchecked exceptions in Java, and how does try-with-resources improve resource cleanup?",
+      "ideal_answer": "Checked exceptions (subclasses of `Exception` excluding `RuntimeException`, like `IOException` or `SQLException`) are checked at compile time, forcing the caller to either catch them or declare `throws`; they represent recoverable external conditions. Unchecked exceptions (subclasses of `RuntimeException`, like `NullPointerException` or `IllegalArgumentException`) are not checked at compile time and typically indicate programming errors or invalid preconditions. Try-with-resources (`try (Resource r = ...)`) automatically closes any resource implementing `AutoCloseable` at the end of the block, even if an exception is thrown, eliminating verbose `finally` boilerplate and preserving the primary exception while attaching any close-time exceptions as suppressed.",
+      "evaluation_criteria": [
+        "Distinguishes compile-time checked exceptions from runtime unchecked exceptions",
+        "Explains appropriate use cases for each",
+        "Describes `AutoCloseable` and automatic closing/suppressed exceptions in try-with-resources"
+      ],
+      "key_concepts": [
+        "checked exceptions",
+        "unchecked exceptions",
+        "RuntimeException",
+        "try-with-resources",
+        "AutoCloseable"
+      ],
+      "follow_up_question": "What is the difference between `Error` and `Exception` in Java's `Throwable` hierarchy, and should applications catch `OutOfMemoryError`?"
+    },
+    {
+      "id": "java-06",
+      "domain": "Java",
+      "topic": "Streams and Optional",
+      "difficulty": "Intermediate",
+      "question": "How do Java Streams work, what is the difference between intermediate and terminal operations, and how should `Optional` be used properly?",
+      "ideal_answer": "A Java Stream is a lazy pipeline for processing sequences of elements declaratively without mutating the underlying data source. Intermediate operations (such as `filter`, `map`, `sorted`) return a new Stream and are not executed until a terminal operation (such as `collect`, `reduce`, `forEach`, `findFirst`) triggers traversal and produces a result or side effect. `Optional<T>` is a container object meant to represent a potentially absent return value explicitly, avoiding `NullPointerException` via methods like `map`, `flatMap`, and `orElseGet`. `Optional` should be used as a method return type rather than for class fields or method parameters.",
+      "evaluation_criteria": [
+        "Explains laziness of intermediate operations vs eager execution of terminal operations",
+        "Notes that streams do not mutate the source collection and are single-use",
+        "Describes proper `Optional` usage (return types, `orElseGet` vs `orElse`, avoiding fields/params)"
+      ],
+      "key_concepts": [
+        "Streams API",
+        "lazy evaluation",
+        "intermediate vs terminal",
+        "Optional",
+        "functional programming"
+      ],
+      "follow_up_question": "What is the subtle performance difference between `optional.orElse(computeDefault())` and `optional.orElseGet(() -> computeDefault())`?"
+    },
+    {
+      "id": "java-07",
+      "domain": "Java",
+      "topic": "JVM Memory and Garbage Collection",
+      "difficulty": "Intermediate",
+      "question": "How are Stack and Heap memory organized in the JVM, and how can a memory leak still occur in Java despite automatic garbage collection?",
+      "ideal_answer": "In the JVM, each thread has its own Stack memory storing method frames, local primitive variables, and references to objects, which are popped automatically when methods return. The Heap is shared across all threads and stores actual object instances, typically organized into Young Generation (Eden and Survivor spaces) and Old/Tenured Generation for generational garbage collection (e.g., G1GC). Even with GC, memory leaks happen when objects are no longer logically needed by the application but remain strongly reachable from GC roots—for example, unbounded static collections/caches, unclosed listeners or ThreadLocal variables in thread pools, or improperly managed inner class references.",
+      "evaluation_criteria": [
+        "Distinguishes per-thread Stack memory from shared Heap memory",
+        "Mentions generational heap layout (Young vs Old generation)",
+        "Explains reachability-based GC and gives concrete causes of Java memory leaks"
+      ],
+      "key_concepts": [
+        "Stack vs Heap",
+        "generational GC",
+        "GC roots",
+        "memory leak",
+        "ThreadLocal"
+      ],
+      "follow_up_question": "How do `WeakReference` and `WeakHashMap` help prevent memory leaks in caching scenarios?"
+    },
+    {
+      "id": "java-08",
+      "domain": "Java",
+      "topic": "Concurrency and Synchronization",
+      "difficulty": "Advanced",
+      "question": "Compare `volatile`, `synchronized`, and `ReentrantLock` in Java concurrency, and explain when you would choose each.",
+      "ideal_answer": "`volatile` guarantees memory visibility and prevents instruction reordering for a variable across threads by reading/writing directly to main memory, but it does not provide atomicity for compound operations like `count++`. `synchronized` provides both mutual exclusion (atomicity) and visibility via intrinsic monitor locks, automatically releasing the lock when exiting the block or method. `ReentrantLock` (from `java.util.concurrent.locks`) offers explicit lock/unlock control with advanced features unavailable in `synchronized`: timed/interruptible lock acquisition (`tryLock`), fairness policies, and multiple `Condition` queues. Use `volatile` for simple status flags, `synchronized` for clean, standard critical sections, and `ReentrantLock` when you need non-blocking `tryLock` or fine-grained lock control.",
+      "evaluation_criteria": [
+        "Explains visibility vs atomicity for `volatile`",
+        "Contrasts `synchronized` intrinsic locks with `ReentrantLock` explicit capabilities",
+        "Mentions `tryLock`, fairness, or `Condition` objects as `ReentrantLock` advantages"
+      ],
+      "key_concepts": [
+        "volatile",
+        "synchronized",
+        "ReentrantLock",
+        "visibility vs atomicity",
+        "happens-before"
+      ],
+      "follow_up_question": "Why is `AtomicInteger` preferred over `volatile int` for a shared counter across multiple threads?"
+    },
+    {
+      "id": "java-09",
+      "domain": "Java",
+      "topic": "Concurrent Collections and Deadlocks",
+      "difficulty": "Advanced",
+      "question": "How does `ConcurrentHashMap` achieve thread safety without locking the entire map, and how do you prevent deadlocks in multithreaded Java applications?",
+      "ideal_answer": "In Java 8+, `ConcurrentHashMap` avoids a single global lock by using lock-free CAS (Compare-And-Swap) operations for inserting into empty buckets and fine-grained `synchronized` locking on only the head node of an individual bucket during collisions, while reads are mostly lock-free via `volatile` node fields. Deadlocks occur when threads hold locks and wait cyclically for each other's locks (Coffman conditions). To prevent deadlocks in Java, enforce a consistent global lock acquisition ordering across all threads, use `ReentrantLock.tryLock(timeout)` to back off and retry instead of blocking indefinitely, minimize lock scope, and avoid calling external/unknown callbacks while holding a lock.",
+      "evaluation_criteria": [
+        "Explains CAS + per-bucket synchronization in modern `ConcurrentHashMap`",
+        "Explains why `ConcurrentHashMap` outperforms `Collections.synchronizedMap`",
+        "Provides actionable deadlock prevention strategies (lock ordering, `tryLock` timeouts)"
+      ],
+      "key_concepts": [
+        "ConcurrentHashMap",
+        "Compare-And-Swap",
+        "bucket-level locking",
+        "deadlock prevention",
+        "lock ordering"
+      ],
+      "follow_up_question": "Why does `ConcurrentHashMap` disallow `null` keys and `null` values, unlike `HashMap`?"
+    },
+    {
+      "id": "java-10",
+      "domain": "Java",
+      "topic": "Modern Concurrency and Virtual Threads",
+      "difficulty": "Advanced",
+      "question": "What are Virtual Threads in Java 21 (Project Loom), and how do they differ from traditional Platform Threads?",
+      "ideal_answer": "Traditional Java Platform Threads map 1:1 to OS kernel threads, which consume ~1 MB of stack memory each and incur expensive OS context switches, limiting servers to a few thousand concurrent threads. Virtual Threads are lightweight, JVM-managed threads that are multiplexed (M:N) onto a small pool of carrier platform threads. When a virtual thread performs a blocking I/O operation (such as a database query or HTTP call), the JVM automatically unmounts it from its carrier thread and mounts another ready virtual thread, allowing millions of concurrent I/O-bound tasks with simple synchronous-looking code. However, virtual threads do not speed up CPU-bound work and can suffer from 'pinning' if they block inside a `synchronized` block or native JNI call (improved in Java 24).",
+      "evaluation_criteria": [
+        "Contrasts 1:1 OS mapping of platform threads with M:N JVM scheduling of virtual threads",
+        "Explains unmounting during blocking I/O for high-throughput concurrency",
+        "Notes limitations: CPU-bound workloads and carrier thread pinning"
+      ],
+      "key_concepts": [
+        "Virtual Threads",
+        "Project Loom",
+        "carrier threads",
+        "thread pinning",
+        "I/O concurrency"
+      ],
+      "follow_up_question": "Should you pool Virtual Threads using a fixed-size thread pool like you would with Platform Threads? Why or why not?"
+    },
+    {
+      "id": "aiml-01",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "Model Generalization",
+      "difficulty": "Beginner",
+      "question": "Explain the bias-variance trade-off in machine learning, and how do you diagnose underfitting versus overfitting?",
+      "ideal_answer": "Bias is error from overly simplistic assumptions in the learning algorithm, causing the model to miss relevant patterns (underfitting). Variance is error from excessive sensitivity to small fluctuations in the training data, causing the model to memorize noise (overfitting). Total expected error decomposes into Bias^2 + Variance + Irreducible Noise. You diagnose underfitting when both training error and validation error are high; you fix it by increasing model capacity, adding informative features, or reducing regularization. You diagnose overfitting when training error is very low while validation error is significantly higher; you fix it by gathering more data, applying regularization, using dropout/early stopping, or simplifying the model.",
+      "evaluation_criteria": [
+        "Accurately defines bias (underfitting) and variance (overfitting)",
+        "Explains how to diagnose each using training vs validation error curves",
+        "Lists concrete remedies for both underfitting and overfitting"
+      ],
+      "key_concepts": [
+        "bias-variance trade-off",
+        "underfitting",
+        "overfitting",
+        "generalization",
+        "validation error"
+      ],
+      "follow_up_question": "How does k-fold cross-validation help you detect overfitting more reliably than a single train/test split?"
+    },
+    {
+      "id": "aiml-02",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "Evaluation Metrics",
+      "difficulty": "Beginner",
+      "question": "Why is accuracy a misleading metric for imbalanced classification datasets, and how do Precision, Recall, F1-Score, and PR-AUC help?",
+      "ideal_answer": "On an imbalanced dataset—such as fraud detection where 99.5% of transactions are legitimate—a trivial model that always predicts 'not fraud' achieves 99.5% accuracy while catching zero fraud cases. Precision measures `TP / (TP + FP)` (how many predicted positives are actually positive), while Recall measures `TP / (TP + FN)` (how many actual positives were caught). The F1-score is their harmonic mean, penalizing extreme imbalances between the two. When comparing models across all classification thresholds on heavily skewed data, Precision-Recall AUC (PR-AUC) is often more informative than ROC-AUC because ROC-AUC can look overly optimistic due to the massive number of true negatives.",
+      "evaluation_criteria": [
+        "Demonstrates why accuracy fails on skewed class distributions",
+        "Correctly defines Precision, Recall, and F1-Score (harmonic mean)",
+        "Explains when to prioritize Precision vs Recall and why PR-AUC helps on imbalanced data"
+      ],
+      "key_concepts": [
+        "class imbalance",
+        "precision",
+        "recall",
+        "F1-score",
+        "PR-AUC vs ROC-AUC"
+      ],
+      "follow_up_question": "In a medical cancer-screening model versus a spam email filter, which metric (Precision or Recall) would you optimize first, and why?"
+    },
+    {
+      "id": "aiml-03",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "Data Preprocessing and Leakage",
+      "difficulty": "Beginner",
+      "question": "What is data leakage in machine learning, and why must feature scaling or imputation be fitted only on the training set?",
+      "ideal_answer": "Data leakage occurs when information from outside the training dataset (such as validation/test labels, future timestamps, or global dataset statistics) inadvertently influences model training, producing unrealistically high evaluation scores that collapse in production. If you compute mean/standard deviation for scaling or impute missing values across the entire dataset before splitting into train and test sets, the test distribution leaks into the training pipeline. To prevent this, always split the data first (respecting temporal order for time-series) and wrap preprocessing steps in a pipeline (e.g., `scikit-learn` `Pipeline`) that calls `.fit_transform()` only on training folds and `.transform()` on validation/test sets.",
+      "evaluation_criteria": [
+        "Defines data leakage and its consequence (inflated offline metrics, poor production performance)",
+        "Explains why fitting scalers/imputers before train-test split causes leakage",
+        "Recommends splitting first and using pipelines (`fit_transform` on train, `transform` on test)"
+      ],
+      "key_concepts": [
+        "data leakage",
+        "train-test split",
+        "feature scaling",
+        "preprocessing pipeline",
+        "temporal split"
+      ],
+      "follow_up_question": "Which types of ML models require feature scaling (Standardization/Normalization), and which ones are generally invariant to monotonic feature scaling?"
+    },
+    {
+      "id": "aiml-04",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "Regularization",
+      "difficulty": "Intermediate",
+      "question": "Compare L1 (Lasso) and L2 (Ridge) regularization mathematically and geometrically, and explain how Dropout regularizes neural networks.",
+      "ideal_answer": "Both L1 and L2 add a penalty term to the loss function to constrain weight magnitudes and reduce variance. L2 (Ridge) adds `lambda * sum(w_i^2)`, whose circular/spherical constraint shrinks weights smoothly toward zero without forcing them to exact zero, distributing weight across correlated features. L1 (Lasso) adds `lambda * sum(|w_i|)`, whose diamond-shaped constraint has sharp corners on the axes, driving less informative weights to exact zero and performing automatic feature selection. In neural networks, Dropout randomly zeroes a fraction `p` of neuron activations during each training step, preventing co-adaptation of features and acting like training an exponential ensemble of sub-networks; at inference time, activations are scaled (or inverted dropout is used during training) so the full network is used deterministically.",
+      "evaluation_criteria": [
+        "Correctly states the L1 (absolute value) vs L2 (squared magnitude) penalty terms",
+        "Explains why L1 produces sparse weights (feature selection) while L2 shrinks weights smoothly",
+        "Describes Dropout's mechanism during training vs inference"
+      ],
+      "key_concepts": [
+        "L1 regularization",
+        "L2 regularization",
+        "sparsity",
+        "Dropout",
+        "co-adaptation"
+      ],
+      "follow_up_question": "What is Elastic Net regularization, and when is it preferred over pure L1 when features are highly correlated?"
+    },
+    {
+      "id": "aiml-05",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "Ensemble Learning",
+      "difficulty": "Intermediate",
+      "question": "How do Bagging (e.g., Random Forest) and Boosting (e.g., XGBoost/Gradient Boosting) differ in how they reduce error?",
+      "ideal_answer": "Bagging (Bootstrap Aggregating) trains many high-variance, low-bias base models (such as deep decision trees) independently in parallel on random bootstrap samples of the data, and averages their predictions. Random Forest further decorrelates trees by sampling a random subset of features at each split, which dramatically reduces variance. Boosting, by contrast, trains weak learners (shallow trees) sequentially: each new tree is fitted to correct the errors or negative gradients (residuals) of the combined ensemble so far, primarily reducing bias. Consequently, Bagging is easier to parallelize and less prone to overfitting noisy labels, while Boosting often achieves higher predictive accuracy on tabular data but requires careful tuning of learning rate, tree depth, and early stopping.",
+      "evaluation_criteria": [
+        "Contrasts parallel independent training (Bagging) vs sequential error-correcting training (Boosting)",
+        "Explains primary error reduction target: variance for Bagging, bias for Boosting",
+        "Mentions Random Forest feature subsampling and Boosting sensitivity to hyperparameters/noise"
+      ],
+      "key_concepts": [
+        "bagging",
+        "boosting",
+        "Random Forest",
+        "gradient boosting",
+        "weak learners"
+      ],
+      "follow_up_question": "In Gradient Boosting, what role does the learning rate (shrinkage) play alongside the number of trees?"
+    },
+    {
+      "id": "aiml-06",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "Deep Learning Training Dynamics",
+      "difficulty": "Intermediate",
+      "question": "What causes vanishing and exploding gradients in deep neural networks, and how do ReLU, residual connections, and normalization layers mitigate them?",
+      "ideal_answer": "During backpropagation, gradients are multiplied repeatedly across layers via the chain rule. If activation derivatives or weight eigenvalues are consistently less than 1 (e.g., saturated Sigmoid/Tanh), gradients shrink exponentially toward zero in early layers (vanishing gradients), stalling learning; if they are consistently greater than 1, gradients grow exponentially (exploding gradients), causing NaNs or unstable updates. ReLU (`max(0, x)`) has a constant derivative of 1 for positive inputs, preventing saturation. Residual (skip) connections (`y = F(x) + x`) create an unimpeded gradient highway directly back to earlier layers. Normalization layers (BatchNorm/LayerNorm) stabilize activation distributions across layers, while gradient clipping caps exploding norms.",
+      "evaluation_criteria": [
+        "Explains chain-rule multiplication across layers causing exponential decay or growth",
+        "Explains how ReLU avoids Sigmoid/Tanh saturation",
+        "Describes residual skip connections and normalization/gradient clipping"
+      ],
+      "key_concepts": [
+        "vanishing gradients",
+        "exploding gradients",
+        "ReLU",
+        "residual connections",
+        "LayerNorm and BatchNorm"
+      ],
+      "follow_up_question": "Why is Layer Normalization generally preferred over Batch Normalization in Transformer architectures?"
+    },
+    {
+      "id": "aiml-07",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "RAG and Vector Search",
+      "difficulty": "Intermediate",
+      "question": "How does Retrieval-Augmented Generation (RAG) work, and what are key design choices that determine retrieval quality?",
+      "ideal_answer": "RAG grounds a Large Language Model's response in external, up-to-date, or private knowledge without retraining the model's weights. At indexing time, documents are split into chunks, converted into dense vector embeddings, and stored in a vector database. At query time, the user's question is embedded and matched against the index (often via cosine similarity or HNSW approximate nearest neighbors) to retrieve the top-k relevant chunks, which are injected into the LLM's prompt context. Retrieval quality depends heavily on chunking strategy (size and overlap), embedding model domain fit, hybrid search (combining dense vector search with BM25 keyword search for exact terms), and a cross-encoder reranker to refine the final top-k context.",
+      "evaluation_criteria": [
+        "Describes the indexing and query-time retrieval-plus-generation pipeline",
+        "Identifies key quality levers: chunking, embedding model, hybrid search, and reranking",
+        "Explains why RAG reduces hallucinations and avoids stale parametric knowledge"
+      ],
+      "key_concepts": [
+        "Retrieval-Augmented Generation",
+        "dense embeddings",
+        "chunking",
+        "hybrid search",
+        "reranking"
+      ],
+      "follow_up_question": "When does pure dense vector search fail compared to BM25 lexical search, and how does Reciprocal Rank Fusion (RRF) combine them?"
+    },
+    {
+      "id": "aiml-08",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "Transformer Architecture",
+      "difficulty": "Advanced",
+      "question": "Explain how scaled dot-product self-attention works in a Transformer, why we divide by `sqrt(d_k)`, and why positional encodings are required.",
+      "ideal_answer": "Self-attention lets each token in a sequence dynamically weigh and aggregate information from all other tokens. Each input token embedding is projected into Query (`Q`), Key (`K`), and Value (`V`) vectors. Attention weights are computed as `softmax((Q * K^T) / sqrt(d_k)) * V`. Dividing by `sqrt(d_k)` (where `d_k` is the key dimension) is crucial because for large `d_k`, the dot products grow large in magnitude, pushing the softmax function into regions with tiny gradients and destabilizing training. Because self-attention operates as a permutation-equivariant set operation with no inherent notion of token order (unlike RNNs), positional encodings (sinusoidal, learned, or Rotary/RoPE) are added or applied to inject sequence order and relative distance.",
+      "evaluation_criteria": [
+        "Correctly explains Q, K, V projections and the scaled dot-product attention formula",
+        "Explains the variance-stabilizing reason for dividing by `sqrt(d_k)` before softmax",
+        "Explains why permutation-equivariant attention requires positional encodings"
+      ],
+      "key_concepts": [
+        "self-attention",
+        "Query Key Value",
+        "softmax scaling",
+        "positional encoding",
+        "multi-head attention"
+      ],
+      "follow_up_question": "What is the time and memory complexity of standard self-attention with respect to sequence length `N`, and how do techniques like FlashAttention or KV caching optimize inference/training?"
+    },
+    {
+      "id": "aiml-09",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "LLM Fine-Tuning and Alignment",
+      "difficulty": "Advanced",
+      "question": "How do you decide between Prompt Engineering, RAG, and Fine-Tuning (including LoRA/PEFT) when customizing an LLM for an enterprise use case?",
+      "ideal_answer": "Always start with Prompt Engineering and evaluation benchmarks to establish a fast baseline. Choose RAG when the primary gap is external, rapidly changing, or access-controlled factual knowledge, because RAG updates instantly without training and provides source citations. Choose Fine-Tuning when you need to teach the model a consistent style, domain-specific formatting, specialized reasoning/jargon, or distill a large model into a smaller, lower-latency one. Using PEFT methods like LoRA (Low-Rank Adaptation) freezes the base model weights and trains small rank-decomposed adapter matrices, cutting GPU memory and preventing catastrophic forgetting compared to full fine-tuning. In practice, RAG and LoRA fine-tuning are often combined.",
+      "evaluation_criteria": [
+        "Establishes a pragmatic progression: Prompting -> RAG -> Fine-Tuning",
+        "Distinguishes knowledge injection (RAG) from behavior/style adaptation (Fine-Tuning)",
+        "Explains how LoRA reduces memory/compute and mitigates catastrophic forgetting"
+      ],
+      "key_concepts": [
+        "RAG vs Fine-Tuning",
+        "LoRA",
+        "PEFT",
+        "catastrophic forgetting",
+        "alignment"
+      ],
+      "follow_up_question": "How does QLoRA reduce GPU memory usage even further during fine-tuning, and what is the trade-off?"
+    },
+    {
+      "id": "aiml-10",
+      "domain": "Artificial Intelligence and Machine Learning",
+      "topic": "Production ML and Monitoring",
+      "difficulty": "Advanced",
+      "question": "In production ML systems, what is the difference between data drift and concept drift, and how do you monitor and mitigate them?",
+      "ideal_answer": "Data drift (covariate shift) occurs when the distribution of input features `P(X)` changes over time—for example, a sudden shift in user demographics or sensor calibration—even if the underlying relationship `P(Y|X)` remains valid. Concept drift occurs when the relationship between inputs and the target `P(Y|X)` itself changes—such as consumer purchasing behavior shifting permanently during an economic shock, making historical labels stale. You monitor data drift using statistical tests (PSI, KS test, Jensen-Shannon divergence) on live feature distributions even before ground-truth labels arrive, and monitor concept drift by tracking delayed ground-truth metrics, prediction confidence, and human-in-the-loop audits. Mitigation includes automated alerting, shadow deployments, sliding-window retraining, and fallback heuristics.",
+      "evaluation_criteria": [
+        "Clearly distinguishes `P(X)` data drift from `P(Y|X)` concept drift",
+        "Identifies concrete statistical monitoring methods before and after label arrival",
+        "Describes operational mitigations like retraining triggers and shadow deployments"
+      ],
+      "key_concepts": [
+        "data drift",
+        "concept drift",
+        "MLOps monitoring",
+        "PSI and KS test",
+        "retraining pipeline"
+      ],
+      "follow_up_question": "How would you handle monitoring a model whose true ground-truth labels only arrive 30 to 90 days after the prediction is made?"
+    },
+    {
+      "id": "web-01",
+      "domain": "Web Development",
+      "topic": "HTTP and RESTful APIs",
+      "difficulty": "Beginner",
+      "question": "What is the difference between PUT and PATCH in HTTP, what does idempotency mean, and why does it matter for API reliability?",
+      "ideal_answer": "In RESTful APIs, `PUT` replaces an entire target resource at a given URI with the request payload, whereas `PATCH` applies a partial update to only the specified fields. An HTTP method is idempotent if making the same identical request multiple times produces the same server state as making it once (ignoring response codes or timestamps). `GET`, `HEAD`, `PUT`, and `DELETE` are idempotent by specification, while `POST` is not—repeating a `POST /orders` request can create duplicate orders. Idempotency matters in distributed networks because clients and API gateways can safely retry failed or timed-out idempotent requests without corrupting state, or use an `Idempotency-Key` header for safe `POST` retries.",
+      "evaluation_criteria": [
+        "Accurately contrasts full replacement (`PUT`) vs partial update (`PATCH`)",
+        "Correctly defines idempotency and classifies `GET/PUT/DELETE` vs `POST`",
+        "Explains why idempotency enables safe network retries"
+      ],
+      "key_concepts": [
+        "PUT vs PATCH",
+        "idempotency",
+        "REST",
+        "HTTP methods",
+        "Idempotency-Key"
+      ],
+      "follow_up_question": "Which HTTP status codes would you return for a validation error, an unauthenticated request, a forbidden action, and a rate-limited client?"
+    },
+    {
+      "id": "web-02",
+      "domain": "Web Development",
+      "topic": "JavaScript Scope and Closures",
+      "difficulty": "Beginner",
+      "question": "Explain the differences between `var`, `let`, and `const` in JavaScript, and what a closure is with a practical example.",
+      "ideal_answer": "`var` is function-scoped (or globally scoped), allows re-declaration, and is hoisted and initialized to `undefined`. `let` and `const` are block-scoped (`{ ... }`), cannot be re-declared in the same scope, and are hoisted into a Temporal Dead Zone (TDZ) where accessing them before declaration throws a `ReferenceError`; `const` prevents reassigning the binding (though objects/arrays bound to `const` can still have properties mutated). A closure is formed when a function retains access to variables from its outer lexical scope even after the outer function has returned. Practical uses include private state encapsulation, factory functions, and debouncing/throttling event handlers.",
+      "evaluation_criteria": [
+        "Contrasts function scope (`var`) vs block scope (`let`/`const`) and the Temporal Dead Zone",
+        "Clarifies that `const` prevents reassignment, not object property mutation",
+        "Defines closure via lexical scope retention and provides a practical example"
+      ],
+      "key_concepts": [
+        "var let const",
+        "Temporal Dead Zone",
+        "hoisting",
+        "lexical scope",
+        "closure"
+      ],
+      "follow_up_question": "Why does a `for (var i = 0; i < 3; i++) { setTimeout(() => console.log(i), 0); }` loop log `3, 3, 3`, whereas using `let` logs `0, 1, 2`?"
+    },
+    {
+      "id": "web-03",
+      "domain": "Web Development",
+      "topic": "DOM Events",
+      "difficulty": "Beginner",
+      "question": "What are event capturing and event bubbling in the DOM, and how does event delegation improve frontend performance?",
+      "ideal_answer": "When an event occurs on a DOM element, it travels in three phases: the capturing phase (from `window`/`document` down to the target element), the target phase, and the bubbling phase (back up from the target to `document`, which is where most listeners fire by default). Event delegation leverages bubbling by attaching a single event listener to a common parent container rather than attaching separate listeners to hundreds of child items (like table rows or list cards). Inside the parent handler, you inspect `event.target.closest(selector)` to identify which child triggered the event. This lowers memory usage, avoids listener setup/teardown overhead, and automatically works for dynamically added child elements.",
+      "evaluation_criteria": [
+        "Describes capturing (top-down) and bubbling (bottom-up) phases",
+        "Explains how event delegation attaches one parent listener instead of many child listeners",
+        "Notes benefits: lower memory footprint and automatic support for dynamic DOM nodes"
+      ],
+      "key_concepts": [
+        "event bubbling",
+        "event capturing",
+        "event delegation",
+        "event.target",
+        "DOM performance"
+      ],
+      "follow_up_question": "What is the difference between `event.stopPropagation()` and `event.preventDefault()`, and when should you avoid `stopPropagation()`?"
+    },
+    {
+      "id": "web-04",
+      "domain": "Web Development",
+      "topic": "Asynchronous JavaScript and Event Loop",
+      "difficulty": "Intermediate",
+      "question": "How does the JavaScript Event Loop schedule synchronous code, Promises (microtasks), and `setTimeout` callbacks (macrotasks)?",
+      "ideal_answer": "JavaScript executes code on a single-threaded Call Stack. Asynchronous operations (timers, network requests, DOM events) are handed off to Web APIs (or libuv in Node.js), which enqueue callbacks once completed. When the Call Stack becomes empty, the Event Loop first drains the entire Microtask Queue—which includes Promise `.then`/`.catch`/`.finally` callbacks, `queueMicrotask`, and `await` continuations—before taking a single task from the Macrotask (Task) Queue, such as `setTimeout`, `setInterval`, or UI events, and allowing the browser to render if needed. Because the microtask queue is drained completely before the next macrotask, Promises always resolve before a `setTimeout(..., 0)` callback, and an infinite chain of microtasks can starve rendering.",
+      "evaluation_criteria": [
+        "Explains the single-threaded Call Stack and Web API handoff",
+        "Correctly orders execution: Call Stack -> full Microtask Queue -> next Macrotask",
+        "Identifies Promises as microtasks and `setTimeout` as macrotasks"
+      ],
+      "key_concepts": [
+        "Event Loop",
+        "Call Stack",
+        "Microtask Queue",
+        "Macrotask Queue",
+        "Promises"
+      ],
+      "follow_up_question": "If a `Promise.resolve().then(...)` recursively schedules another `Promise.resolve().then(...)`, what happens to `setTimeout` callbacks and browser UI painting?"
+    },
+    {
+      "id": "web-05",
+      "domain": "Web Development",
+      "topic": "React Rendering and Hooks",
+      "difficulty": "Intermediate",
+      "question": "How does React's reconciliation algorithm use `key` props, and what are common mistakes with `useEffect` and unnecessary re-renders?",
+      "ideal_answer": "During reconciliation, React compares the new Virtual DOM tree with the previous one to compute minimal DOM updates. In lists, `key` props give each sibling a stable identity across renders so React can match, reorder, or preserve component state accurately; using array indices as keys breaks state and causes subtle bugs when items are inserted, deleted, or reordered. Common `useEffect` mistakes include omitting dependencies (causing stale closures), storing derived state in `useEffect` + `useState` instead of computing it directly during render, and forgetting to return a cleanup function for subscriptions, timers, or `AbortController` fetches—which causes memory leaks and race conditions.",
+      "evaluation_criteria": [
+        "Explains why stable unique `key` props are critical for reconciliation and why array index keys fail on reorder",
+        "Identifies `useEffect` pitfalls: missing cleanup, stale closures, and unnecessary derived-state effects",
+        "Mentions `AbortController` or cleanup functions for async/subscription safety"
+      ],
+      "key_concepts": [
+        "reconciliation",
+        "Virtual DOM",
+        "key prop",
+        "useEffect cleanup",
+        "derived state"
+      ],
+      "follow_up_question": "When should you use `useMemo` or `useCallback`, and why can overusing them everywhere actually hurt performance?"
+    },
+    {
+      "id": "web-06",
+      "domain": "Web Development",
+      "topic": "Web Security",
+      "difficulty": "Intermediate",
+      "question": "Compare XSS, CSRF, and CORS, and explain the security trade-offs between storing auth tokens in `localStorage` versus `HttpOnly` cookies.",
+      "ideal_answer": "Cross-Site Scripting (XSS) occurs when an attacker injects malicious JavaScript into a page (mitigated by context-aware output escaping, avoiding `dangerouslySetInnerHTML`, and Content Security Policy). Cross-Site Request Forgery (CSRF) tricks an authenticated user's browser into sending unintended state-changing requests using ambient credentials like cookies (mitigated by `SameSite=Lax/Strict` cookies and CSRF tokens). CORS (Cross-Origin Resource Sharing) is a browser-enforced relaxation of the Same-Origin Policy controlled by server `Access-Control-Allow-*` headers—it is not a server firewall. Storing JWTs in `localStorage` exposes them to any XSS script on the page, whereas `HttpOnly; Secure; SameSite` cookies cannot be read by JavaScript at all, making them much safer against token theft via XSS.",
+      "evaluation_criteria": [
+        "Accurately defines XSS, CSRF, and CORS and their respective mitigations",
+        "Clarifies that CORS is a browser Same-Origin Policy mechanism, not backend authorization",
+        "Compares `localStorage` (XSS-vulnerable) vs `HttpOnly` cookies (XSS-protected, needs CSRF care)"
+      ],
+      "key_concepts": [
+        "XSS",
+        "CSRF",
+        "CORS",
+        "HttpOnly cookies",
+        "Content Security Policy"
+      ],
+      "follow_up_question": "If an API is protected by CORS, can an attacker still call it directly using `curl` or a backend script? Why?"
+    },
+    {
+      "id": "web-07",
+      "domain": "Web Development",
+      "topic": "HTTP Caching and State Management",
+      "difficulty": "Intermediate",
+      "question": "How do HTTP caching headers like `Cache-Control` and `ETag` work, and why do modern React apps separate server state from client UI state?",
+      "ideal_answer": "HTTP caching reduces latency and server load by reusing responses. `Cache-Control` sets freshness policies—such as `max-age=3600` (cacheable for 1 hour), `no-cache` (must revalidate with the origin before reuse), `no-store` (never cache sensitive data), and `public`/`private`. When a cached response becomes stale, the client sends an `If-None-Match` header with the stored `ETag` (a content hash); if unchanged, the server responds with `304 Not Modified` and no body. Similarly, in frontend apps, server state (API data) is asynchronous, shared, and can become stale, so libraries like TanStack Query/SWR manage caching, background revalidation, deduplication, and retries, leaving client state (modals, form inputs, theme) clean and minimal.",
+      "evaluation_criteria": [
+        "Explains `Cache-Control` directives (`max-age`, `no-cache`, `no-store`)",
+        "Describes `ETag` + `If-None-Match` conditional validation and `304 Not Modified`",
+        "Explains why server-state caching differs from local client UI state"
+      ],
+      "key_concepts": [
+        "Cache-Control",
+        "ETag",
+        "304 Not Modified",
+        "server state",
+        "stale-while-revalidate"
+      ],
+      "follow_up_question": "What is cache busting with content-hashed filenames (like `app.a1b2c3.js`) in Vite/Webpack, and what `Cache-Control` header pairs best with it?"
+    },
+    {
+      "id": "web-08",
+      "domain": "Web Development",
+      "topic": "Rendering Strategies and Core Web Vitals",
+      "difficulty": "Advanced",
+      "question": "Compare CSR, SSR, SSG, and ISR rendering strategies, and explain how they impact Core Web Vitals (LCP, INP, CLS).",
+      "ideal_answer": "Client-Side Rendering (CSR) ships a minimal HTML shell and builds the UI in the browser via JS; it works well for authenticated dashboards but can delay Largest Contentful Paint (LCP) on slow devices and hurt SEO. Server-Side Rendering (SSR) generates HTML per request on the server, improving initial LCP and SEO at the cost of higher TTFB and server compute, followed by client hydration. Static Site Generation (SSG) pre-renders HTML at build time for CDN-speed TTFB/LCP, ideal for blogs and docs. Incremental Static Regeneration (ISR) updates static pages in the background on a revalidation interval. Core Web Vitals measure loading (LCP <= 2.5s), responsiveness (INP <= 200ms, hurt by heavy hydration/long JS tasks), and visual stability (CLS <= 0.1, hurt by unsized images or late-injected banners).",
+      "evaluation_criteria": [
+        "Accurately contrasts CSR, SSR, SSG, and ISR with appropriate use cases",
+        "Defines LCP, INP, and CLS correctly",
+        "Connects hydration/bundle size to INP and pre-rendered HTML/CDN to LCP"
+      ],
+      "key_concepts": [
+        "CSR SSR SSG ISR",
+        "hydration",
+        "LCP",
+        "INP",
+        "CLS"
+      ],
+      "follow_up_question": "How do React Server Components (RSC) reduce client-side JavaScript bundle size compared to traditional SSR?"
+    },
+    {
+      "id": "web-09",
+      "domain": "Web Development",
+      "topic": "API and Real-Time Communication",
+      "difficulty": "Advanced",
+      "question": "Compare REST, GraphQL, WebSockets, and Server-Sent Events (SSE) for building modern web applications.",
+      "ideal_answer": "REST uses standard HTTP verbs and resource URLs, benefiting from native HTTP caching, CDN support, and simplicity, though complex UIs can suffer from over-fetching or under-fetching. GraphQL exposes a single typed schema endpoint where clients query exact fields, eliminating over-fetching across nested resources, at the cost of harder HTTP caching, N+1 query risks (solved via DataLoader), and query complexity governance. For real-time updates, Server-Sent Events (SSE) stream unidirectional server-to-client updates over standard HTTP with automatic reconnection—ideal for AI token streaming or live feeds. WebSockets establish a persistent, full-duplex bidirectional TCP connection—ideal for collaborative editing, multiplayer games, or low-latency chat.",
+      "evaluation_criteria": [
+        "Contrasts REST (HTTP caching, simplicity) with GraphQL (flexible queries, N+1/caching trade-offs)",
+        "Distinguishes unidirectional SSE over HTTP from full-duplex WebSockets",
+        "Matches each protocol to realistic application scenarios"
+      ],
+      "key_concepts": [
+        "REST",
+        "GraphQL",
+        "WebSockets",
+        "Server-Sent Events",
+        "over-fetching"
+      ],
+      "follow_up_question": "Why do most LLM chat interfaces use Server-Sent Events (SSE) rather than WebSockets to stream AI responses?"
+    },
+    {
+      "id": "web-10",
+      "domain": "Web Development",
+      "topic": "Frontend Performance Engineering",
+      "difficulty": "Advanced",
+      "question": "Walk through how the browser's Critical Rendering Path works and how you would optimize a slow, heavy single-page application.",
+      "ideal_answer": "In the Critical Rendering Path, the browser parses HTML into the DOM and CSS into the CSSOM (CSS is render-blocking), combines them into the Render Tree, computes Layout (geometry), Paints pixels, and Composites layers on the GPU. Synchronous `<script>` tags block HTML parsing unless marked `defer` or `async`. To optimize a heavy SPA: first profile with Lighthouse and DevTools Performance/Network tabs; split routes and heavy libraries (e.g., charts, PDF editors) using dynamic `import()` and `React.lazy`; tree-shake dependencies; preload critical fonts/LCP images and use modern formats (WebP/AVIF); virtualize long lists; offload heavy CPU parsing to Web Workers; and avoid layout thrashing (interleaved DOM reads and writes).",
+      "evaluation_criteria": [
+        "Accurately outlines DOM + CSSOM -> Render Tree -> Layout -> Paint -> Composite",
+        "Mentions render-blocking CSS and parser-blocking JS (`defer`/`async`)",
+        "Provides concrete SPA optimizations: code splitting, list virtualization, Web Workers, profiling"
+      ],
+      "key_concepts": [
+        "Critical Rendering Path",
+        "code splitting",
+        "layout thrashing",
+        "Web Workers",
+        "defer and async"
+      ],
+      "follow_up_question": "Why are CSS animations on `transform` and `opacity` much smoother than animating `width`, `top`, or `margin`?"
+    },
+    {
+      "id": "hr-01",
+      "domain": "Human Resources (HR)",
+      "topic": "Self-Introduction and Positioning",
+      "difficulty": "Beginner",
+      "question": "Tell me about yourself and what brings you to this role.",
+      "ideal_answer": "A strong answer follows a concise Present-Past-Future narrative in 60–90 seconds rather than reciting a resume line by line. Start with your current role or academic focus and core strengths (Present), highlight 1–2 relevant achievements or projects with measurable impact (Past), and connect your trajectory directly to why this specific role and company are the logical next step (Future). For example: 'I'm a final-year computer science student / software engineer focused on full-stack web apps and applied AI. Recently, I built an interview prep platform that improved user session completion by 35% through structured feedback flows. I'm excited about this role because your team ships user-facing AI tools at scale, and I want to contribute to both frontend reliability and AI workflow quality.'",
+      "evaluation_criteria": [
+        "Uses a clear, structured narrative (e.g., Present-Past-Future) within 60–90 seconds",
+        "Highlights relevant skills and concrete impact rather than generic personal history",
+        "Connects past experience directly to the target role"
+      ],
+      "key_concepts": [
+        "Present-Past-Future",
+        "elevator pitch",
+        "role alignment",
+        "measurable impact"
+      ],
+      "follow_up_question": "Which single project from your background are you proudest of, and what was your specific contribution to it?"
+    },
+    {
+      "id": "hr-02",
+      "domain": "Human Resources (HR)",
+      "topic": "Self-Awareness and Growth",
+      "difficulty": "Beginner",
+      "question": "What is your greatest strength, and what is a real area of improvement you are actively working on?",
+      "ideal_answer": "Avoid clichés like 'I'm a perfectionist' or 'I work too hard.' For your strength, pick a genuine, role-relevant capability backed by brief evidence—for example, breaking ambiguous problems into clear milestones or debugging complex cross-stack issues calmly. For your area of improvement, share an honest, non-fatal skill gap and, most importantly, the concrete system you use to improve it. For example: 'Earlier in my projects, I spent too much time polishing edge cases before validating core requirements with teammates. To fix that, I now write a short 1-page design note and share a working prototype within 48 hours so feedback shapes the final build.'",
+      "evaluation_criteria": [
+        "Backs up the stated strength with concrete evidence or behavior",
+        "Provides an authentic weakness rather than a disguised strength",
+        "Demonstrates active self-correction with specific habits or safeguards"
+      ],
+      "key_concepts": [
+        "self-awareness",
+        "growth mindset",
+        "evidence-backed strength",
+        "actionable mitigation"
+      ],
+      "follow_up_question": "How have teammates or mentors recently given you constructive feedback, and how did you act on it?"
+    },
+    {
+      "id": "hr-03",
+      "domain": "Human Resources (HR)",
+      "topic": "Company and Role Motivation",
+      "difficulty": "Beginner",
+      "question": "Why do you want to work at our company specifically, rather than somewhere else?",
+      "ideal_answer": "Interviewers ask this to test genuine research and intentionality. Structure your answer around three pillars: the product/mission, the technical or business challenges, and the team/culture. Reference specific details—such as a recent product launch, engineering blog post, customer segment, or architectural challenge—and explain how your skills align with what they are building. Avoid generic praise like 'you're a top company' or focusing solely on perks/compensation. Show that you understand both what you can learn here and what value you can deliver in your first few months.",
+      "evaluation_criteria": [
+        "Demonstrates specific research into the company's product, mission, or technical domain",
+        "Connects personal career interests with the company's challenges",
+        "Balances what the candidate wants to learn with what they can contribute"
+      ],
+      "key_concepts": [
+        "company research",
+        "mission alignment",
+        "value contribution",
+        "intentionality"
+      ],
+      "follow_up_question": "If you joined our team tomorrow, what would you want to learn in your first 30 days?"
+    },
+    {
+      "id": "hr-04",
+      "domain": "Human Resources (HR)",
+      "topic": "Teamwork and Conflict Resolution",
+      "difficulty": "Intermediate",
+      "question": "Tell me about a time you disagreed with a teammate or manager on a technical or project decision. How did you handle it?",
+      "ideal_answer": "Use the STAR method (Situation, Task, Action, Result) while maintaining respect and objectivity. Focus on attacking the problem, not the person. Explain the context, why you held a different view, and how you listened to understand the other person's constraints (e.g., timeline, maintainability, or user impact). Describe using objective evidence—such as a quick benchmark, prototype, or pros/cons table—to align on a decision, or committing constructively ('disagree and commit') if the team chose another path. Conclude with the measurable outcome and how the working relationship remained strong.",
+      "evaluation_criteria": [
+        "Follows clear STAR structure (Situation, Task, Action, Result)",
+        "Demonstrates empathy, active listening, and data-driven discussion without ego",
+        "Shows constructive resolution and ownership of the final team outcome"
+      ],
+      "key_concepts": [
+        "STAR method",
+        "conflict resolution",
+        "active listening",
+        "disagree and commit",
+        "psychological safety"
+      ],
+      "follow_up_question": "Looking back, was there anything you would have communicated differently in that situation?"
+    },
+    {
+      "id": "hr-05",
+      "domain": "Human Resources (HR)",
+      "topic": "Ownership and Accountability",
+      "difficulty": "Intermediate",
+      "question": "Describe a time you made a mistake or missed a commitment. How did you respond and what changed afterward?",
+      "ideal_answer": "Ownership means acknowledging mistakes early without deflecting blame onto teammates or tools. Using STAR, describe a real mistake (e.g., shipping a bug due to a missed edge case or underestimating an integration task). Emphasize immediate transparency: notifying stakeholders promptly with impact assessment and a recovery plan. Then detail the fix and, crucially, the systemic prevention put in place afterward—such as adding automated regression tests, updating a checklist, or breaking estimates into smaller milestones—so the same mistake does not recur.",
+      "evaluation_criteria": [
+        "Takes full personal accountability without blaming others",
+        "Shows proactive, timely communication to stakeholders with a recovery plan",
+        "Demonstrates systemic learning (tests, process, or habit change) after the incident"
+      ],
+      "key_concepts": [
+        "ownership",
+        "accountability",
+        "blameless postmortem",
+        "stakeholder communication",
+        "process improvement"
+      ],
+      "follow_up_question": "How do you decide when to escalate a blocker or risk to your manager versus trying to solve it on your own?"
+    },
+    {
+      "id": "hr-06",
+      "domain": "Human Resources (HR)",
+      "topic": "Prioritization and Time Management",
+      "difficulty": "Intermediate",
+      "question": "How do you prioritize tasks when multiple urgent deadlines collide under pressure?",
+      "ideal_answer": "Effective prioritization combines structured triage with proactive communication. First, clarify actual impact and urgency (similar to an Eisenhower matrix or cost-of-delay check): separate true blockers or customer-facing outages from tasks that merely feel urgent. Second, negotiate scope or timelines transparently with stakeholders—asking 'Which of these two deliverables is higher priority for Friday?' rather than silently overcommitting and missing both. Third, time-box deep work, eliminate context switching, and break large deliverables into incremental shippable slices. Share a brief STAR example showing calm execution and a successful delivery.",
+      "evaluation_criteria": [
+        "Uses a clear framework to assess impact, urgency, and dependencies",
+        "Emphasizes transparent stakeholder alignment on trade-offs",
+        "Provides a concrete example of delivering under competing deadlines"
+      ],
+      "key_concepts": [
+        "prioritization",
+        "stakeholder alignment",
+        "scope management",
+        "time-boxing",
+        "trade-offs"
+      ],
+      "follow_up_question": "How do you politely push back when a stakeholder asks for an unrealistic deadline?"
+    },
+    {
+      "id": "hr-07",
+      "domain": "Human Resources (HR)",
+      "topic": "Adaptability and Rapid Learning",
+      "difficulty": "Intermediate",
+      "question": "Tell me about a time requirements changed mid-project or you had to learn an unfamiliar technology quickly to deliver.",
+      "ideal_answer": "Employers value resilience and structured learning when plans shift. In your STAR story, explain the sudden pivot or unfamiliar stack, your initial assessment of what was reusable versus what needed to change, and how you ramped up efficiently—such as reading official docs, building a minimal proof-of-concept, pairing with a domain expert, and validating assumptions early. Highlight how you kept the team informed of timeline impacts and delivered a clean, working solution despite the mid-course change.",
+      "evaluation_criteria": [
+        "Demonstrates calm adaptability rather than frustration when requirements shift",
+        "Shows a repeatable, efficient strategy for learning new tools quickly",
+        "Quantifies or clearly states the delivered result"
+      ],
+      "key_concepts": [
+        "adaptability",
+        "rapid learning",
+        "proof of concept",
+        "resilience",
+        "STAR method"
+      ],
+      "follow_up_question": "What is a recent skill or technology you taught yourself, and how did you verify you truly understood it?"
+    },
+    {
+      "id": "hr-08",
+      "domain": "Human Resources (HR)",
+      "topic": "Leadership and Influence",
+      "difficulty": "Advanced",
+      "question": "Describe a situation where you led an initiative or influenced a cross-functional team without having formal managerial authority.",
+      "ideal_answer": "Influence without authority relies on clarity, shared incentives, and credibility. Using STAR, describe a cross-team effort—such as standardizing API contracts, improving CI speed, or aligning design and engineering on a feature. Explain how you built a compelling case grounded in each group's goals (e.g., fewer bugs for QA, faster releases for product), listened to objections early, created a clear proposal or RFC, and coordinated small wins to build momentum. Emphasize shared credit for the result.",
+      "evaluation_criteria": [
+        "Demonstrates leadership through persuasion, clarity, and alignment rather than title",
+        "Tailors communication to different stakeholders' incentives",
+        "Shows measurable cross-team impact and shared credit"
+      ],
+      "key_concepts": [
+        "influence without authority",
+        "cross-functional alignment",
+        "RFC and consensus",
+        "stakeholder empathy"
+      ],
+      "follow_up_question": "What do you do when one key stakeholder remains unconvinced even after you share data and proposals?"
+    },
+    {
+      "id": "hr-09",
+      "domain": "Human Resources (HR)",
+      "topic": "Ambiguity and Decision-Making",
+      "difficulty": "Advanced",
+      "question": "Tell me about a time you had to make an important decision with incomplete information and high ambiguity.",
+      "ideal_answer": "Senior and high-ownership roles require moving forward when 100% certainty isn't available. In your STAR response, explain what was unknown, how you distinguished reversible decisions ('two-way doors') from irreversible ones ('one-way doors'), and how you gathered just enough signal—via quick user interviews, log analysis, or a time-boxed spike—to make a defensible call. Explain how you documented assumptions, set clear success/rollback criteria, and iterated once real feedback arrived.",
+      "evaluation_criteria": [
+        "Distinguishes reversible vs irreversible decisions to manage risk",
+        "Shows disciplined signal-gathering instead of analysis paralysis",
+        "Defines explicit assumptions, metrics, or rollback plans"
+      ],
+      "key_concepts": [
+        "ambiguity",
+        "reversible vs irreversible decisions",
+        "risk mitigation",
+        "iterative validation"
+      ],
+      "follow_up_question": "How do you avoid 'analysis paralysis' when a team keeps asking for more data before committing to a direction?"
+    },
+    {
+      "id": "hr-10",
+      "domain": "Human Resources (HR)",
+      "topic": "Career Vision and Compensation",
+      "difficulty": "Advanced",
+      "question": "Where do you see your career heading over the next 3–5 years, and how do you approach compensation and offer evaluation?",
+      "ideal_answer": "For career vision, align your growth trajectory with deepening mastery and expanding impact—such as growing into a senior technical contributor or tech lead who mentors others and shapes architecture—while staying genuinely open to the opportunities within the company. On compensation, approach discussions collaboratively and professionally: research market benchmarks for the role and location, defer specific numbers until mutual fit is established when possible, or share a well-researched range, and evaluate total compensation holistically—including base pay, equity/bonus, learning velocity, mentorship, and role scope.",
+      "evaluation_criteria": [
+        "Articulates an ambitious yet realistic 3–5 year growth path aligned with the role",
+        "Approaches compensation collaboratively using market data rather than rigid demands",
+        "Evaluates total package (growth, scope, equity, benefits) beyond base salary alone"
+      ],
+      "key_concepts": [
+        "career trajectory",
+        "total compensation",
+        "market benchmarking",
+        "professional negotiation"
+      ],
+      "follow_up_question": "What factors besides salary matter most to you when choosing between two strong job offers?"
+    }
+  ]
+}

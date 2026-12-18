@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://careerpilot.ai/schemas/interview-final-report.schema.json",
+  "title": "CareerPilot AI Final Interview Performance Report",
+  "description": "End-of-session structured performance report generated after completing an interview round.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domain",
+    "starting_difficulty",
+    "final_difficulty",
+    "questions_completed",
+    "overall_score",
+    "accuracy_score",
+    "concept_understanding_score",
+    "completeness_score",
+    "communication_score",
+    "readiness_level",
+    "difficulty_progression",
+    "top_strengths",
+    "priority_improvement_areas",
+    "concepts_mastered",
+    "concepts_to_review",
+    "study_action_plan",
+    "summary_feedback"
+  ],
+  "properties": {
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "starting_difficulty": {
+      "type": "string",
+      "enum": ["Beginner", "Intermediate", "Advanced"]
+    },
+    "final_difficulty": {
+      "type": "string",
+      "enum": ["Beginner", "Intermediate", "Advanced"]
+    },
+    "questions_completed": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "overall_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "accuracy_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "concept_understanding_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "completeness_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "communication_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "readiness_level": {
+      "type": "string",
+      "enum": [
+        "Needs Foundation",
+        "Developing",
+        "Interview Ready",
+        "Strong Hire"
+      ]
+    },
+    "difficulty_progression": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["Beginner", "Intermediate", "Advanced"]
+      }
+    },
+    "top_strengths": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "priority_improvement_areas": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "concepts_mastered": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "concepts_to_review": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "study_action_plan": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "summary_feedback": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

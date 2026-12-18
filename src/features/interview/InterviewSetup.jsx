@@ -1,4 +1,5 @@
 import {
+  AlertCircle,
   BrainCircuit,
   Check,
   Code2,
@@ -40,6 +41,8 @@ export function InterviewSetup({
   config,
   onChange,
   onStart,
+  starting = false,
+  startError = '',
   recentSessionCount = 0,
   onViewHistory,
 }) {
@@ -244,32 +247,52 @@ export function InterviewSetup({
             </div>
 
             <div className="space-y-2">
-              <div className="text-xs font-semibold uppercase tracking-wider text-subtle">What you’ll be scored on</div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-subtle">Scoring Rubric (0–100)</div>
               <ul className="space-y-1.5 text-xs text-muted">
                 <li className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-brand" />
                   <span>
-                    <strong className="text-fg">Accuracy</strong> — factual precision &amp; concept coverage
+                    <strong className="text-fg">Technical Accuracy (40%)</strong> — factual correctness &amp; precision
                   </span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-violet" />
                   <span>
-                    <strong className="text-fg">Technical Knowledge</strong> — depth, internals &amp; trade-offs
+                    <strong className="text-fg">Concept Understanding (30%)</strong> — depth, internals &amp; trade-offs
+                  </span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-info" />
+                  <span>
+                    <strong className="text-fg">Completeness (20%)</strong> — coverage of expected concepts
                   </span>
                 </li>
                 <li className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-teal" />
                   <span>
-                    <strong className="text-fg">Communication</strong> — structure, clarity &amp; examples
+                    <strong className="text-fg">Communication Clarity (10%)</strong> — structure &amp; conciseness
                   </span>
                 </li>
               </ul>
             </div>
 
+            {startError && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-danger/35 bg-danger-soft/45 p-3 text-xs leading-relaxed text-danger">
+                <AlertCircle size={15} className="mt-0.5 shrink-0" />
+                <span>{startError}</span>
+              </div>
+            )}
+
             <div className="space-y-2 pt-1">
-              <Button variant="gradient" size="lg" icon={Play} className="w-full" onClick={onStart}>
-                Start mock interview
+              <Button
+                variant="gradient"
+                size="lg"
+                icon={Play}
+                loading={starting}
+                className="w-full"
+                onClick={onStart}
+              >
+                {starting ? 'Preparing Question 1...' : 'Start mock interview'}
               </Button>
               {recentSessionCount > 0 && onViewHistory && (
                 <Button variant="secondary" size="sm" className="w-full" onClick={onViewHistory}>

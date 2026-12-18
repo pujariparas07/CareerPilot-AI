@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://careerpilot.ai/schemas/interview-evaluation-output.schema.json",
+  "title": "CareerPilot AI Turn Evaluation Output",
+  "description": "Structured per-question evaluation output returned by the CareerPilot AI Interviewer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "question",
+    "student_answer",
+    "accuracy_score",
+    "concept_understanding_score",
+    "completeness_score",
+    "communication_score",
+    "correct_concepts",
+    "incorrect_concepts",
+    "strengths",
+    "weaknesses",
+    "missing_concepts",
+    "learning_recommendations",
+    "constructive_explanation",
+    "improved_answer",
+    "follow_up_question",
+    "difficulty_recommendation"
+  ],
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The exact interview question posed to the candidate."
+    },
+    "student_answer": {
+      "type": "string",
+      "description": "The candidate's submitted answer."
+    },
+    "accuracy_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Factual accuracy and rubric alignment score (0-100)."
+    },
+    "concept_understanding_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Depth of conceptual understanding, trade-offs, and key concept coverage (0-100)."
+    },
+    "completeness_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Coverage of all parts of the question and expected evaluation criteria without rewarding filler length (0-100)."
+    },
+    "communication_score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Clarity, structure, conciseness, and use of examples (0-100)."
+    },
+    "correct_concepts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Concepts from the rubric accurately explained by the candidate."
+    },
+    "incorrect_concepts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Factual inaccuracies or misconceptions identified in the candidate's answer."
+    },
+    "strengths": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Specific strengths observed in the candidate's response."
+    },
+    "weaknesses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Specific gaps, ambiguities, or areas needing improvement."
+    },
+    "missing_concepts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Expected key_concepts or evaluation criteria omitted from the answer."
+    },
+    "learning_recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Specific topics, docs, or practice recommendations addressing missed or incorrect concepts."
+    },
+    "constructive_explanation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Educational coaching explanation clarifying misconceptions and missing concepts."
+    },
+    "improved_answer": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A clear, improved sample answer incorporating the rubric criteria and candidate context."
+    },
+    "follow_up_question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A single relevant follow-up question probing deeper understanding."
+    },
+    "difficulty_recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current_difficulty",
+        "next_difficulty",
+        "action",
+        "reason"
+      ],
+      "properties": {
+        "current_difficulty": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "next_difficulty": {
+          "type": "string",
+          "enum": ["Beginner", "Intermediate", "Advanced"]
+        },
+        "action": {
+          "type": "string",
+          "enum": ["increase", "maintain", "decrease"]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

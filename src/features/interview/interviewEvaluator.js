@@ -230,15 +230,22 @@ export function evaluateInterviewAnswer(question, rawAnswer) {
 export function summarizeSessionEvaluations(items) {
   const answered = items.filter((it) => !it.skipped && it.evaluation);
   if (answered.length === 0) {
-    return { overall: 0, accuracy: 0, technicalKnowledge: 0, communication: 0 };
+    return { overall: 0, accuracy: 0, technicalKnowledge: 0, completeness: 0, communication: 0 };
   }
   const avg = (picker) =>
     Math.round(answered.reduce((acc, it) => acc + (picker(it.evaluation) || 0), 0) / answered.length);
 
+  const accuracy = avg((e) => e.accuracy);
+  const technicalKnowledge = avg((e) => e.technicalKnowledge ?? e.confidence);
+  const completeness = avg((e) => e.completeness ?? e.technicalKnowledge ?? e.confidence);
+  const communication = avg((e) => e.communication);
+  const overall = Math.round(accuracy * 0.4 + technicalKnowledge * 0.3 + completeness * 0.2 + communication * 0.1);
+
   return {
-    overall: avg((e) => e.overall),
-    accuracy: avg((e) => e.accuracy),
-    technicalKnowledge: avg((e) => e.technicalKnowledge ?? e.confidence),
-    communication: avg((e) => e.communication),
+    overall,
+    accuracy,
+    technicalKnowledge,
+    completeness,
+    communication,
   };
 }
